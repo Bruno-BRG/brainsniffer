@@ -128,12 +128,11 @@ artigo, e as capturas do LaTeX carregam a mesma leitura que os "Takeaway" abaixo
   (pico de 38 para 36 $\mu V$, BIS 30) e contêm um trecho com pico de
   $125\,\mu V$ (BIS 75) para $88\,\mu V$; o espectrograma da gravação inteira na
   base de tempo do BIS mostra a relação que o modelo explora.
-- Painéis: (a,b) duas janelas reais do caso 19 em quatro eixos que compartilham
-  x (tempo na janela, em segundos) e y (amplitude, em $\mu V$) — linha de cima o
-  trecho limpo, linha de baixo o trecho com pico, coluna da esquerda o sinal
-  bruto e da direita o sinal após o pipeline; cada linha traz o BIS do alvo no
-  rótulo. (c) espectrograma causal dos 72 min e a referência BIS logo abaixo, no
-  mesmo eixo de tempo.
+- Painéis: (a) trecho limpo (BIS 30) e (b) trecho com pico (BIS 75), cada um
+  sobrepondo no mesmo eixo de amplitude ($\mu V$) e tempo (0--5 s) o EEG bruto
+  tracejado e o sinal após filtro causal e clip ($\pm 100\,\mu V$, linha
+  pontilhada em $-100\,\mu V$ no painel b); (c) espectrograma causal dos 72 min
+  e a referência BIS logo abaixo, no mesmo eixo de tempo.
 - Espectrograma: STFT de janela Hann com `nperseg` igual à janela do modelo (640
   amostras, 5 s, a mesma unidade que o modelo consome) e avanço de 2,5 s,
   potência em escala de densidade; a banda desenhada é a mesma do

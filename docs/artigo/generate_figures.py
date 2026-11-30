@@ -1910,54 +1910,82 @@ def case19_spectrogram(config):
 def figure_eeg_windows():
     """Janelas do caso 19 antes/depois do pipeline e espectrograma da gravação toda.
 
-    Le ``tmp/eeg_fig_raw.npz`` (segmentos auditados do caso 19, sem inferencia) para
-    as quatro janelas de 5 s e ``data/raw/case19.mat`` para o espectrograma. O painel
-    de baixo e' descritivo do sinal: mostra como a potencia por frequencia acompanha o
-    rotulo BIS ao longo dos 72 minutos, que e' a relacao que o modelo explora.
+    Extrai diretamente de ``data/raw/case19.mat`` as duas janelas representativas
+    de 5 s (índices 377, BIS 30; e 853, BIS 75) e traça o espectrograma causal dos
+    72 minutos ao lado da referência BIS.
     """
     import numpy as np
 
     from brainsniffer.config import PreprocessConfig
+    from brainsniffer.data.mat_reader import load_case
     from brainsniffer.data.preprocess import StreamingPreprocessor
 
-    saved = np.load(ROOT / "tmp" / "eeg_fig_raw.npz", allow_pickle=False)
+    case = load_case(ROOT / "data" / "raw" / "case19.mat")
     config = PreprocessConfig()
-    ensure(float(saved["fs"]) == float(config.sampling_rate), "taxa inesperada")
-    time = np.arange(config.window_samples) / config.sampling_rate
+    ensure(float(case.sampling_rate) == float(config.sampling_rate), "taxa inesperada")
+    w = config.window_samples
+    time = np.arange(w) / config.sampling_rate
     panels = (
-        ("clean", "Limpo", float(saved["bis_clean"])),
-        ("art", "Com pico", float(saved["bis_art"])),
+        (377, "Trecho limpo", "(a)", (-50, 54), "pico: 38 → 36 µV", (0.03, 0.96, "top")),
+        (
+            853,
+            "Trecho com pico",
+            "(b)",
+            (-140, 128),
+            "pico contido: 125 → 88 µV",
+            (0.03, 0.25, "bottom"),
+        ),
     )
-    fig = plt.figure(figsize=(WIDTH, 4.7), layout="constrained")
-    outer = fig.add_gridspec(2, 1, height_ratios=(1.45, 1.7))
-    windows = outer[0].subgridspec(2, 2)
-    column_titles = ("(a) EEG bruto", "(b) após filtro, clip e escala")
-    window_grid = []
-    for row, (key, row_label, bis) in enumerate(panels):
-        raw = np.asarray(saved[key], dtype=np.float64)
+    fig = plt.figure(figsize=(WIDTH, 4.45), layout="constrained")
+    outer = fig.add_gridspec(2, 1, height_ratios=(1.18, 1.75))
+    windows = outer[0].subgridspec(1, 2)
+    for col, (idx, desc, tag, ylim, badge, (bx, by, bva)) in enumerate(panels):
+        raw = np.asarray(case.eeg[idx * w : (idx + 1) * w], dtype=np.float64)
+        bis = float(case.bis[idx])
         processed = StreamingPreprocessor(config).process(raw) * float(config.amplitude_scale_uv)
-        row_axes = []
-        for column, values in enumerate((raw, processed)):
-            ax = fig.add_subplot(windows[row, column])
-            if row:
-                ax.sharex(window_grid[0][column])  # coluna compartilha o tempo na janela
-            if column:
-                ax.sharey(row_axes[0])  # linha compartilha a amplitude
-            ax.plot(time, values, color=COLOR_ACTIVE, linewidth=0.8)
-            ax.grid(color=".9", linewidth=0.5)
-            if row == 0:
-                ax.set_title(column_titles[column], fontsize=9)
-                ax.tick_params(labelbottom=False)
-            else:
-                ax.set_xlabel("Tempo na janela (s)")
-            if column == 0:
-                # Duas linhas: rotacionado, "Limpo (BIS 30)" numa linha só fica mais
-                # alto que a faixa da linha e invade o rótulo da linha vizinha.
-                ax.set_ylabel(f"{row_label}\nBIS {bis:.0f}")
-            else:
-                ax.tick_params(labelleft=False)
-            row_axes.append(ax)
-        window_grid.append(row_axes)
+        ax = fig.add_subplot(windows[0, col])
+        ax.plot(
+            time,
+            raw,
+            color="#D55E00",
+            linewidth=0.85,
+            linestyle="--",
+            alpha=0.85,
+            label="EEG bruto (µV)",
+        )
+        ax.plot(
+            time,
+            processed,
+            color=COLOR_ACTIVE,
+            linewidth=0.95,
+            label="Após filtro causal e clip",
+        )
+        if col == 0:
+            ax.set_ylabel("Amplitude (µV)")
+        else:
+            ax.axhline(-100.0, color=".45", linewidth=0.75, linestyle=":")
+            ax.text(0.12, -106.0, "clip −100 µV", fontsize=6.5, color=".35", va="top")
+            ax.legend(loc="upper left", frameon=False, fontsize=7.0)
+        ax.text(
+            bx,
+            by,
+            badge,
+            transform=ax.transAxes,
+            ha="left",
+            va=bva,
+            fontsize=6.8,
+            color=".2",
+            bbox={"facecolor": "white", "edgecolor": ".8", "linewidth": 0.5, "pad": 1.6},
+        )
+        ax.set(
+            xlabel="Tempo na janela (s)",
+            xlim=(0, 5),
+            ylim=ylim,
+        )
+        ax.set_title(f"{tag} {desc} (BIS {bis:.0f})", fontsize=9.5)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.grid(color=".9", linewidth=0.5)
 
     frequencies, spectro_minutes, power_db, bis_minutes, reference = case19_spectrogram(config)
     # O painel de baixo tem escala de tempo propria (minutos), entao nao compartilha
@@ -1996,13 +2024,10 @@ def figure_eeg_windows():
     )
     bis_ax.grid(color=".9", linewidth=0.5)
     fig.add_subplot(lower[1, 1]).axis("off")
-    save_figure(fig, "eeg_windows", ["data/raw/case19.mat", "tmp/eeg_fig_raw.npz"])
+    save_figure(fig, "eeg_windows", ["data/raw/case19.mat"])
 
 
 def main():
-
-
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--infer-trajectory", action="store_true",
                         help="CPU inference on full preselected case19; no training/download")
@@ -2017,7 +2042,7 @@ def main():
     ewma = load_ewma(calibration, pk_reports)
     # Ordem de chamada acompanha a ordem das figuras no artigo.
     figure_pipeline(reports)
-    if (ROOT / "tmp" / "eeg_fig_raw.npz").exists():  # figura sem dependência do misto
+    if (ROOT / "data" / "raw" / "case19.mat").exists():
         figure_eeg_windows()
     figure_comparison(reports, ewma)
     figure_pk(pk_reports, ewma)
