@@ -97,12 +97,12 @@ A Figura~\ref{fig:pipeline} detalha o fluxo. Do pool elegível (65 casos e 145.0
 
 Cada arquivo representa um caso cirúrgico e gera janelas de 5 s; nenhuma unidade de agrupamento cruza partições. O manifesto consolidado reúne 101 arquivos: 24 casos do Figshare e 77 participantes distintos do VitalDB (62 alocados ao pool de desenvolvimento e 15 mantidos exclusivamente na coorte travada de teste). No Figshare, agrupa-se por gravação \cite{ma2017}; no VitalDB, agrupa-se por identificador de participante do banco para isolar eventuais reoperações \cite{lee2022}.
 
-Para ampliar a amostra mantendo integridade metodológica e eliminando gravações degeneradas (como registros com BIS=0 persistente ou eletrodo inativo), selecionaram-se dois lotes sucessivos sem sobreposição de participantes: lote 1 (120 candidatos com identificador de caso acima de 39, 107 baixados e 13 truncados na API; 10 casos piloto iniciais até o identificador 39) e lote 2 (140 novos candidatos com identificador acima de 168, todos baixados). Sob os critérios anteriores mais brandos, o lote 1 destinara 34 casos ao desenvolvimento e 17 ao holdout travado; ao aplicar os novos gates contra BIS=0 anômalo e sinal plano, 16 casos de desenvolvimento e 10 do holdout travado foram colocados em quarentena --- incluindo os casos 150 e 168, com 100\% de BIS=0 ---, preservando sete participantes limpos no holdout travado e 24 casos VitalDB limpos de desenvolvimento. No lote 2, 26 dos 140 candidatos passaram nos mesmos gates (reprovados sobretudo por lacunas $>2$ s e BIS=0 excessivo); seguindo a regra prévia 2:1 (um a cada três ao holdout), 18 entraram no desenvolvimento e 8 no holdout travado. Somando os dois lotes, o conjunto limpo atinge 42 participantes VitalDB no desenvolvimento (com 20 casos em quarentena no pool de desenvolvimento, inclusive 39, 86, 120, 123 e 131, com 100\% de BIS=0 e ruído AC de $\sim0{,}30\,\mu V$) e 15 participantes na coorte VitalDB travada limpa (29.199 janelas); no Figshare, passam 23 casos e fica 1 em quarentena (caso 24, escala incompatível 0--4095). A Figura~\ref{fig:corpus} resume a composição e a taxa de finitude frente às janelas aceitas.
+Para ampliar a amostra preservando integridade metodológica e bloqueando gravações degeneradas (como registros com BIS=0 persistente, lacunas longas ou eletrodo inativo), o corpus reúne dois conjuntos não sobrepostos de participantes do VitalDB integralmente submetidos aos gates de qualidade adotados e distribuídos na razão 2:1 entre desenvolvimento e teste travado sem cruzamento de participantes. Nessa seleção consolidada, o pool de desenvolvimento reúne 42 participantes VitalDB elegíveis e coloca 20 gravações em quarentena (inclusive os casos 39, 86, 120, 123 e 131, com 100\% de BIS=0 e ruído AC de $\sim0{,}30\,\mu V$, além de casos reprovados por lacunas $>2$ s e excesso de BIS=0), enquanto a coorte VitalDB travada limpa retém 15 participantes inéditos (29.199 janelas); no Figshare, 23 casos atendem aos critérios e 1 fica em quarentena (caso 24, escala incompatível 0--4095). A Figura~\ref{fig:corpus} resume a composição do corpus e os critérios acionados na quarentena.
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=0.82\columnwidth]{figures/corpus_panels.pdf}
-\caption{Composição auditável do corpus (101 casos após consolidação limpa) e relação entre amostras finitas e fração de janelas aceitas pelos gates.}
+\caption{Composição auditável do corpus (101 casos consolidados) e critérios acionados nos 21 casos em quarentena no pool de desenvolvimento.}
 \label{fig:corpus}
 \end{figure}
 
@@ -188,18 +188,22 @@ A Tabela~\ref{tab:benchmarks} estende a comparação completa para a coorte Vita
 \centering
 \caption{Comparação retrospectiva nos dois benchmarks congelados (5 casos no Figshare e 15 na coorte VitalDB travada limpa); MAE em pontos BIS; IC 95\% por bootstrap agrupado por caso ($B=1.000$, semente 42). Ativo e Random Forest treinados só no Figshare; misto treinado em 18 Figshare e 42 VitalDB limpos.}
 \label{tab:benchmarks}
-\scriptsize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{ll@{\hspace{5pt}}r@{\hspace{7pt}}r@{\hspace{7pt}}r}
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lrrr@{}}
 \hline
-Benchmark & Modelo & MAE (IC 95\%) & Pearson (IC 95\%) & $P_K$ (IC 95\%)\\
+Modelo & MAE (IC 95\%) & Pearson (IC 95\%) & $P_K$ (IC 95\%)\\
 \hline
-Figshare & CNN ativa & 7,03 (6,38--8,24) & 0,784 (0,703--0,881) & 0,773 (0,679--0,828)\\
-Figshare & CNN mista & 6,88 (6,10--8,42) & 0,839 (0,771--0,905) & 0,775 (0,671--0,839)\\
-Figshare & RF espectral & 8,86 (8,14--9,49) & 0,667 (0,573--0,767) & 0,722 (0,651--0,795)\\
-VitalDB & CNN ativa & 7,64 (6,85--8,49) & 0,560 (0,419--0,676) & 0,597 (0,554--0,646)\\
-VitalDB & CNN mista & 6,24 (5,82--6,74) & 0,696 (0,597--0,767) & 0,689 (0,633--0,732)\\
-VitalDB & RF espectral & 10,29 (9,50--11,09) & 0,314 (0,175--0,449) & 0,529 (0,492--0,579)\\
+\multicolumn{4}{@{}l}{\textit{Figshare (5 casos, 5.523 janelas)}}\\
+CNN ativa & 7,03 (6,38--8,24) & 0,784 (0,703--0,881) & 0,773 (0,679--0,828)\\
+CNN mista & 6,88 (6,10--8,42) & 0,839 (0,771--0,905) & 0,775 (0,671--0,839)\\
+RF espectral & 8,86 (8,14--9,49) & 0,667 (0,573--0,767) & 0,722 (0,651--0,795)\\
+\hline
+\multicolumn{4}{@{}l}{\textit{VitalDB travado limpo (15 participantes, 29.199 janelas)}}\\
+CNN ativa & 7,64 (6,85--8,49) & 0,560 (0,419--0,676) & 0,597 (0,554--0,646)\\
+CNN mista & 6,24 (5,82--6,74) & 0,696 (0,597--0,767) & 0,689 (0,633--0,732)\\
+RF espectral & 10,29 (9,50--11,09) & 0,314 (0,175--0,449) & 0,529 (0,492--0,579)\\
 \hline
 \end{tabular}
 \end{table}
@@ -207,7 +211,7 @@ VitalDB & RF espectral & 10,29 (9,50--11,09) & 0,314 (0,175--0,449) & 0,529 (0,4
 \begin{figure}[htb]
 \centering
 \includegraphics[width=0.84\columnwidth]{figures/comparison.pdf}
-\caption{Comparação entre CNN ativa (círculos) e mista (quadrados). (a) MAE agregado e (b) Pearson agregado no Figshare e no VitalDB (bruto e EWMA span 10, semipreenchidos). (c) MAE pareado nos 15 casos VitalDB limpos.}
+\caption{Comparação entre CNN ativa e CNN mista. (a) MAE agregado e (b) Pearson r agregado no Figshare e no VitalDB (barras sólidas: bruto; hachuradas: EWMA span 10). (c) MAE bruto pareado nos 15 casos VitalDB limpos.}
 \label{fig:comparison}
 \end{figure}
 
@@ -220,8 +224,8 @@ No VitalDB, a métrica ordinal expõe o limite da transferência sem exposição
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.76\columnwidth]{figures/pk_prediction.pdf}
-\caption{Probabilidade de predição $P_K$ nos dois benchmarks (bruto com IC 95\% por caso e EWMA span 10).}
+\includegraphics[width=0.80\columnwidth]{figures/pk_prediction.pdf}
+\caption{Probabilidade de predição $P_K$ por modelo nos dois benchmarks (barras sólidas: bruto, com IC 95\% agrupado por caso nos braços CNN; hachuradas: EWMA span 10).}
 \label{fig:pk}
 \end{figure}
 
@@ -292,7 +296,7 @@ Na análise exploratória de calibração, a inclinação predito--referência n
 
 Três evidências delimitam este trabalho. Primeiro, sob validação agrupada no Figshare, uma CNN causal de 0,15M parâmetros supera o baseline espectral em Random Forest (MAE 7,03 contra 8,86, $\Delta=-1{,}84$; $P_K$ 0,773 contra 0,722), mostrando ganho concreto da extração temporal convolucional sobre os 14 descritores espectrais clássicos. Segundo, com suavização EWMA causal pós-hoc (span 5, 10 s de idade média), a CNN alcança ordem de grandeza compatível com um TCN-BiLSTM sete vezes maior e não causal, mantendo latência de software de 1,5 ms (p95) em CPU. Terceiro, ambos os modelos treinados apenas no Figshare sofrem perda clara ao trocar para o VitalDB mesmo após sanitização completa da coorte de teste: o Random Forest colapsa para ordenação próxima ao acaso ($P_K$ 0,529, MAE 10,29) e a CNN ativa reduz associação e ordenação ($P_K$ 0,597), ao passo que a CNN mista exposta a 42 participantes VitalDB limpos sustenta MAE 6,24 (5,62 com span 5) e $P_K$ 0,689 nos 15 participantes travados inéditos.
 
-O endurecimento dos gates de qualidade teve papel central na integridade científica dos resultados: dos 140 candidatos novos do lote 2 e 17 do lote 1 inicialmente separados para a extensão da coorte, a maioria foi colocada em quarentena por lacunas $>2$ s, excesso de BIS=0 ou sinal plano (incluindo gravações com 100\% de BIS=0 e ruído de eletrodo desconectado de $\sim0{,}30\,\mu V$). Treinar e validar o modelo misto exclusivamente em gravações limpas evita o aprendizado de atalhos espúrios ligados a falhas de aquisição. A paridade do replay fail-closed confirmou equivalência numérica no Figshare e cobertura de 99,95\% no VitalDB, restando como próximo passo medir o replay com passo de 1 s na grade nativa do monitor VitalDB.
+A triagem sistemática pelos gates de qualidade desempenha papel central na integridade dos resultados ao barrar gravações com lacunas $>2$ s, excesso de BIS=0 ou sinal plano (incluindo registros com 100\% de BIS=0 e ruído de eletrodo desconectado de $\sim0{,}30\,\mu V$, Figura~\ref{fig:corpus}b). Treinar e avaliar os modelos exclusivamente em gravações limpas impede o aprendizado de atalhos espúrios ligados a falhas de aquisição. A paridade do replay fail-closed confirmou equivalência numérica no Figshare e cobertura de 99,95\% no VitalDB, restando como próximo passo medir o replay com passo de 1 s na grade nativa do monitor VitalDB.
 
 As principais limitações incluem o desenho retrospectivo observacional, o número reduzido de casos no holdout Figshare ($n=5$), a execução única de treinamento por semente 42, a ausência de registro da política de amostragem do ativo \cite{tripodai}, a dependência de um alvo proprietário sensível a EMG, fármacos e atraso \cite{schuller2015,hans2005,pilge2006} e a escolha pós-hoc do span do EWMA. Qualquer avanço em direção ao uso clínico exigiria coorte externa multicêntrica pré-registrada, aquisição ao vivo em equipamento certificado e avaliação prospectiva de calibração e segurança \cite{tripodai,archer2021}.
 

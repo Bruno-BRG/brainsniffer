@@ -21,9 +21,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.legend_handler import HandlerTuple
 from matplotlib.lines import Line2D
-from matplotlib.patches import Rectangle
+from matplotlib.patches import Patch, Rectangle
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORTS = ROOT / "reports"
@@ -600,88 +599,179 @@ def ewma_point(ax, x, y, model, **kwargs):
 
 
 def figure_comparison(reports, ewma):
-    fig = plt.figure(figsize=(WIDTH, 3.3), layout="constrained")
-    grid = fig.add_gridspec(2, 2, width_ratios=(1, 1.35))
-    for i, (metric, title, limits) in enumerate(
+    fig = plt.figure(figsize=(WIDTH, 3.65), layout="constrained")
+    grid = fig.add_gridspec(2, 2, width_ratios=(1.05, 1.35))
+    series = (
+        ("ativo", False, COLOR_ACTIVE, COLOR_ACTIVE, "", "CNN ativa (bruto)"),
+        ("ativo", True, "#7FB7DC", COLOR_ACTIVE, "///", "CNN ativa (EWMA 10)"),
+        ("misto", False, COLOR_MIXED, COLOR_MIXED, "", "CNN mista (bruto)"),
+        ("misto", True, "#F1A77B", COLOR_MIXED, "///", "CNN mista (EWMA 10)"),
+    )
+    offsets = (-0.27, -0.09, 0.09, 0.27)
+    bar_height = 0.16
+    panel_specs = (
+        ("mae", "(a) MAE agregado (menor melhor)", (0.0, 11.4), "{:.2f}", [0, 3, 6, 9, 10]),
         (
-            ("mae", "(a) MAE agregado (pontos BIS)", (0, 16)),
-            ("pearson_r", "(b) Pearson r agregado", (-1, 1)),
-        )
-    ):
+            "pearson_r",
+            "(b) Pearson r agregado (maior melhor)",
+            (0.0, 1.06),
+            "{:.3f}",
+            [0.0, 0.25, 0.50, 0.75, 1.0],
+        ),
+    )
+
+    for i, (metric, title, limits, fmt, ticks) in enumerate(panel_specs):
         ax = fig.add_subplot(grid[i, 0])
         for source, benchmark in enumerate(("figshare_holdout", "vitaldb_external")):
-            vals = [metrics(reports[HOLDOUTS[2 * source + m]])[metric] for m in range(2)]
-            smoothed = [
-                float(ewma_block(ewma, benchmark, arm, EWMA_REFERENCE_SPAN)["metrics"][metric])
-                for arm in ("ativo", "misto")
-            ]
-            raw_y, ewma_y = source, source + 0.32
-            ax.plot(vals, [raw_y, raw_y], color=".55", linewidth=0.8)
-            for model, val in enumerate(vals):
+            for idx, (arm, smoothed, fill, edge, hatch, _) in enumerate(series):
+                if smoothed:
+                    block = ewma_block(ewma, benchmark, arm, EWMA_REFERENCE_SPAN)
+                    val = float(block["metrics"][metric])
+                else:
+                    arm_idx = 0 if arm == "ativo" else 1
+                    val = float(metrics(reports[HOLDOUTS[2 * source + arm_idx]])[metric])
                 ensure(
                     limits[0] <= val <= limits[1],
-                    f"aggregate {metric} outside axis: {benchmark}",
+                    f"aggregate {metric} outside axis: {benchmark} {arm}",
                 )
-                ensure(
-                    limits[0] <= smoothed[model] <= limits[1],
-                    f"EWMA {metric} outside axis: {benchmark}",
+                y = source + offsets[idx]
+                ax.barh(
+                    y,
+                    val,
+                    height=bar_height,
+                    color=fill,
+                    edgecolor=edge,
+                    hatch=hatch,
+                    linewidth=0.75,
                 )
-                point(ax, val, raw_y, model)
-                ax.plot(
-                    [val, smoothed[model]],
-                    [raw_y, ewma_y],
-                    color=".7",
-                    linewidth=0.6,
-                    linestyle=(0, (1, 1.6)),
+                ax.text(
+                    val + (limits[1] - limits[0]) * 0.015,
+                    y,
+                    fmt.format(val).replace(".", ","),
+                    va="center",
+                    ha="left",
+                    fontsize=6.8,
+                    color=".15",
                 )
-                ewma_point(ax, smoothed[model], ewma_y, model)
+        if metric == "mae":
+            ax.axvline(10.0, color=".45", linewidth=0.8, linestyle="--")
+            ax.text(9.85, 1.43, "régua 10", fontsize=6.5, color=".35", ha="right", va="bottom")
         ax.set(
             yticks=[0, 1],
             yticklabels=["Figshare", "VitalDB"],
             xlim=limits,
-            ylim=(1.62, -0.35),
-            title=title,
+            xticks=ticks,
+            ylim=(1.50, -0.45),
         )
-        ax.set_yticks([0.32, 1.32], minor=True)
-        ax.set_yticklabels(
-            ["EWMA span 10", "EWMA span 10"], minor=True, fontsize=6.5, color=".35"
-        )
+        ax.set_title(title, fontsize=9.5)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
         ax.grid(axis="x", color=".9", linewidth=0.5)
+
     ax = fig.add_subplot(grid[:, 1])
     active = {r["case_id"]: r for r in reports[HOLDOUTS[2]]["per_case"]}
     mixed = {r["case_id"]: r for r in reports[HOLDOUTS[3]]["per_case"]}
     ids = sorted(active, key=lambda k: mixed[k]["mae"] - active[k]["mae"])
-    handles = []
+    improved = 0
     for y, key in enumerate(ids):
-        vals = [active[key]["mae"], mixed[key]["mae"]]
-        ax.plot(vals, [y, y], color=".55", linewidth=0.8)
-        for model, val in enumerate(vals):
-            drawn = point(ax, val, y, model, label=LABELS[model] if y == 0 else None)
-            if y == 0:
-                handles.extend(drawn)
+        a_val = float(active[key]["mae"])
+        m_val = float(mixed[key]["mae"])
+        better = m_val < a_val
+        if better:
+            improved += 1
+        ax.plot(
+            [a_val, m_val],
+            [y, y],
+            color="#009E73" if better else ".55",
+            linewidth=1.3 if better else 0.9,
+            linestyle="-" if better else "--",
+            zorder=2,
+        )
+        ax.plot(
+            a_val,
+            y,
+            marker="o",
+            color=COLOR_ACTIVE,
+            markeredgecolor="white",
+            markeredgewidth=0.6,
+            markersize=5.4,
+            linestyle="none",
+            zorder=3,
+        )
+        ax.plot(
+            m_val,
+            y,
+            marker="s",
+            color=COLOR_MIXED,
+            markeredgecolor="white",
+            markeredgewidth=0.6,
+            markersize=5.0,
+            linestyle="none",
+            zorder=4,
+        )
+    ax.text(
+        0.96,
+        0.04,
+        f"Mista melhora {improved}/{len(ids)} casos",
+        transform=ax.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=7.2,
+        color="#00664B",
+        bbox={"facecolor": "#EAF7F2", "edgecolor": "#009E73", "linewidth": 0.6, "pad": 2.4},
+    )
+    ax.legend(
+        handles=[
+            Line2D(
+                [],
+                [],
+                marker="o",
+                color=COLOR_ACTIVE,
+                markeredgecolor="white",
+                markersize=5.5,
+                linestyle="none",
+                label="CNN ativa",
+            ),
+            Line2D(
+                [],
+                [],
+                marker="s",
+                color=COLOR_MIXED,
+                markeredgecolor="white",
+                markersize=5.2,
+                linestyle="none",
+                label="CNN mista",
+            ),
+        ],
+        loc="upper right",
+        frameon=False,
+        fontsize=7.2,
+        handletextpad=0.3,
+    )
     ax.set(
         yticks=range(len(ids)),
         yticklabels=[f"caso {k.split('case')[-1]}" for k in ids],
-        ylim=(len(ids) - 0.4, -0.6),
+        ylim=(len(ids) - 0.4, -0.75),
         xlim=(0, 24),
         xticks=[0, 6, 12, 18, 24],
-        xlabel="MAE (pontos BIS)",
-        title=f"(c) VitalDB: {len(ids)} casos pareados",
+        xlabel="MAE bruto (pontos BIS)",
     )
+    ax.set_title(f"(c) VitalDB: {len(ids)} casos pareados", fontsize=9.5)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
     ax.grid(axis="x", color=".9", linewidth=0.5)
-    # O EWMA vale para os dois bracos, entao a entrada da legenda mostra os dois
-    # marcadores (metade preenchida no circulo do ativo e no quadrado do misto).
-    # Com so o circulo, a legenda dizia que o EWMA existia apenas para o ativo.
+    legend_handles = [
+        Patch(facecolor=fill, edgecolor=edge, hatch=hatch, linewidth=0.8, label=label)
+        for _, _, fill, edge, hatch, label in series
+    ]
     fig.legend(
-        handles=[
-            *handles,
-            (Line2D([], [], **ewma_marker(0)), Line2D([], [], **ewma_marker(1))),
-        ],
-        labels=[*LABELS, "EWMA span 10"],
+        handles=legend_handles,
         loc="outside lower center",
-        ncol=3,
+        ncol=4,
         frameon=False,
-        handler_map={tuple: HandlerTuple(ndivide=None, pad=0.4)},
+        fontsize=7.5,
+        columnspacing=1.2,
+        handlelength=1.8,
     )
     save_figure(fig, "comparison", [f"reports/{n}" for n in (*HOLDOUTS, EWMA_FILE)])
 
@@ -1069,70 +1159,132 @@ def figure_trajectory():
 
 
 def figure_pk(pk_reports: dict[str, dict[str, Any]], ewma: dict[str, Any]) -> None:
-    """Prediction probability Pk with case-cluster intervals; bruto vs EWMA span 10."""
-    fig, ax = plt.subplots(figsize=(WIDTH, 3.0), layout="constrained")
-    lanes = (
-        ("Figshare", "bruto", False),
-        ("Figshare", "EWMA span 10", True),
-        ("VitalDB", "bruto", False),
-        ("VitalDB", "EWMA span 10", True),
+    """Prediction probability Pk grouped by model (bruto vs EWMA span 10) across benchmarks."""
+    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 3.15), layout="constrained", sharey=True)
+    panels = (
+        ("figshare_holdout", "(a) Figshare (5 casos)", 0),
+        ("vitaldb_external", "(b) VitalDB (15 casos)", 2),
     )
-    benchmarks = ("figshare_holdout", "vitaldb_external")
-    for row, (_, lane_label, smoothed) in enumerate(lanes):
-        benchmark = benchmarks[row // 2]
-        for model, arm in enumerate(("ativo", "misto")):
-            y = row + (model - 0.5) * 0.28
-            if smoothed:
-                value = float(ewma_block(ewma, benchmark, arm, EWMA_REFERENCE_SPAN)["pk"])
-                ensure(0.4 <= value <= 1.0, f"EWMA Pk outside axis: {benchmark} {arm}")
-                ewma_point(ax, value, y, model)
-            else:
-                report = pk_reports[PK_FILES[2 * (row // 2) + model]]
+    arms = (
+        ("ativo", "CNN ativa", COLOR_ACTIVE, "#7FB7DC"),
+        ("misto", "CNN mista", COLOR_MIXED, "#F1A77B"),
+        ("rf_spectral", "RF espectral", COLOR_BASELINE, "#8AD8C0"),
+    )
+    bar_width = 0.34
+    for ax, (benchmark, title, pk_offset) in zip(axes, panels, strict=True):
+        ax.axhline(0.5, color=".4", linewidth=0.9, linestyle="--", zorder=1)
+        for idx, (arm, _, solid_color, light_color) in enumerate(arms):
+            if idx < 2:
+                report = pk_reports[PK_FILES[pk_offset + idx]]
                 interval = report["pk_bootstrap"]
-                value = float(report["pk"])
+                raw_val = float(report["pk"])
                 low, high = float(interval["lower_95"]), float(interval["upper_95"])
-                ensure(0.0 <= low <= value <= high <= 1.0, f"Pk interval outside [0, 1]: {value}")
-                ax.hlines(
-                    y,
-                    low,
-                    high,
-                    color=COLORS[model],
-                    linewidth=1.4,
-                    linestyles="solid" if model == 0 else "dashed",
+                ensure(0.0 <= low <= raw_val <= high <= 1.0, f"Pk interval invalid: {raw_val}")
+            else:
+                raw_val = float(ewma_block(ewma, benchmark, arm, 1)["pk"])
+                low = high = raw_val
+            ewma_val = float(ewma_block(ewma, benchmark, arm, EWMA_REFERENCE_SPAN)["pk"])
+            ensure(
+                0.4 <= raw_val <= 1.0 and 0.4 <= ewma_val <= 1.0,
+                f"Pk outside axis: {benchmark}",
+            )
+
+            x_raw = idx - 0.18
+            x_ewma = idx + 0.18
+            ax.bar(
+                x_raw,
+                raw_val - 0.40,
+                bottom=0.40,
+                width=bar_width,
+                color=solid_color,
+                edgecolor=".15",
+                linewidth=0.7,
+                zorder=2,
+            )
+            if idx < 2:
+                ax.errorbar(
+                    x_raw,
+                    raw_val,
+                    yerr=[[raw_val - low], [high - raw_val]],
+                    fmt="none",
+                    ecolor=".1",
+                    elinewidth=1.0,
+                    capsize=2.6,
+                    zorder=4,
                 )
-                point(ax, value, y, model)
-    ax.axvline(0.5, color=".45", linewidth=0.7, linestyle=":")
-    ax.text(
-        0.505,
-        -0.52,
-        "chance 0,5",
-        fontsize=7,
-        color=".35",
-        ha="left",
-        va="center",
-    )
-    ax.set(
-        yticks=range(len(lanes)),
-        yticklabels=[f"{name} · {lane}" for name, lane, _ in lanes],
-        ylim=(len(lanes) - 0.55, -0.62),
-        xlim=(0.4, 1.0),
-        xticks=[0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
-        xlabel="$P_K$ (1 = ordem perfeita · 0,5 = chance)",
-    )
-    ax.grid(axis="x", color=".9", linewidth=0.5)
-    ax.legend(
+            ax.bar(
+                x_ewma,
+                ewma_val - 0.40,
+                bottom=0.40,
+                width=bar_width,
+                color=light_color,
+                edgecolor=solid_color,
+                hatch="///",
+                linewidth=0.8,
+                zorder=2,
+            )
+            raw_top = (high if idx < 2 else raw_val) + 0.012
+            ewma_top = ewma_val + 0.012
+            if abs(x_ewma - x_raw) < 0.45 and abs(raw_top - ewma_top) < 0.035:
+                ewma_top = max(ewma_top, raw_top + 0.025)
+            ax.text(
+                x_raw,
+                raw_top,
+                f"{raw_val:.3f}".replace(".", ","),
+                ha="center",
+                va="bottom",
+                fontsize=6.7,
+                color=".1",
+            )
+            ax.text(
+                x_ewma,
+                ewma_top,
+                f"{ewma_val:.3f}".replace(".", ","),
+                ha="center",
+                va="bottom",
+                fontsize=6.7,
+                color=".1",
+            )
+        ax.text(
+            2.92,
+            0.506,
+            "acaso\n0,50",
+            ha="right",
+            va="bottom",
+            fontsize=6.5,
+            color=".35",
+            linespacing=1.05,
+        )
+        ax.set(
+            title=title,
+            xticks=range(len(arms)),
+            xticklabels=[label for _, label, _, _ in arms],
+            xlim=(-0.50, 2.98),
+            ylim=(0.40, 0.94),
+            yticks=[0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+        )
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.grid(axis="y", color=".9", linewidth=0.5)
+    axes[0].set_ylabel("$P_K$ (1 = ordem perfeita · 0,5 = acaso)")
+    fig.legend(
         handles=[
-            Line2D([], [], marker="o", color=COLORS[0], markerfacecolor=COLORS[0],
-                   markersize=5, linestyle="none", label=LABELS[0]),
-            Line2D([], [], marker="s", color=COLORS[1], markerfacecolor="white",
-                   markersize=5, linestyle="none", label=LABELS[1]),
-            Line2D([], [], marker="o", color=COLORS[0], markerfacecolor=COLORS[0],
-                   markerfacecoloralt="white", fillstyle="left", markersize=5.5,
-                   linestyle="none", label="EWMA span 10"),
-            Line2D([], [], color=".35", linewidth=1.2, linestyle="-", marker="|",
-                   markersize=6, label="IC 95% por caso (bruto)"),
+            Patch(
+                facecolor=".45",
+                edgecolor=".15",
+                linewidth=0.7,
+                label="Bruto (barra = IC 95% nos braços CNN)",
+            ),
+            Patch(
+                facecolor=".82",
+                edgecolor=".35",
+                hatch="///",
+                linewidth=0.8,
+                label="EWMA span 10",
+            ),
         ],
-        loc="lower right",
+        loc="outside lower center",
+        ncol=2,
         frameon=False,
         fontsize=8,
     )
@@ -1358,14 +1510,20 @@ def figure_corpus_panels(reports):
             f"quarantine accounting differs for {source}",
         )
 
-    fig, grid = plt.subplots(1, 2, figsize=(WIDTH, 3.0), layout="constrained")
+    fig, grid = plt.subplots(
+        1,
+        2,
+        figsize=(WIDTH, 3.10),
+        layout="constrained",
+        gridspec_kw={"width_ratios": (0.80, 1.20)},
+    )
     ax = grid[0]
     positions = list(range(len(sources)))
     ax.bar(
         positions,
         eligible,
         0.5,
-        label="Elegíveis para treino (sólido)",
+        label="Elegíveis p/ treino",
         color=COLOR_ELEGIBLE,
         edgecolor="#1A5B85",
     )
@@ -1373,7 +1531,7 @@ def figure_corpus_panels(reports):
         positions,
         quarantined,
         0.5,
-        label="Quarentena de desenvolvimento (hachurado)",
+        label="Quarentena (dev.)",
         color=COLOR_QUARANTINE,
         edgecolor="#A66A00",
         hatch="///",
@@ -1387,7 +1545,7 @@ def figure_corpus_panels(reports):
         positions,
         frozen,
         0.5,
-        label="Congelados, fora do pool (quadriculado)",
+        label="Congelados (teste)",
         color=COLOR_FROZEN,
         edgecolor="#6E6E6E",
         hatch="xx",
@@ -1412,72 +1570,77 @@ def figure_corpus_panels(reports):
     ax.set(
         xticks=positions,
         xticklabels=[names.get(source, source) for source in sources],
-        title=f"(a) Composição do corpus ({sum(totals)} casos)",
         ylabel="Casos",
-        # Folga acima das barras para a legenda de três entradas não encostar no
-        # rótulo de total nem nas anotações do bloco congelado.
         ylim=(0, max(totals) * 1.62),
     )
-    ax.legend(frameon=False, fontsize=7.5, loc="upper left", borderaxespad=0.6)
+    ax.set_title(f"(a) Composição ({sum(totals)} casos)", fontsize=9.5)
+    ax.legend(frameon=False, fontsize=7.0, loc="upper left", borderaxespad=0.4)
 
     ax = grid[1]
-    records = [record for record in cases if isinstance(record.get("signal"), dict)]
-    gate = corpus.get("quality_config", {})
-    min_finite = 90.0
-    if isinstance(gate, dict):
-        min_finite = float(gate.get("min_finite_fraction", 0.9)) * 100
-    # Rótulos curtos: a forma do marcador já aparece no próprio símbolo da legenda
-    # e um texto longo empurrava a legenda por cima da linha do gate em x = 90.
-    styles = (
-        ("include", COLOR_ELEGIBLE, "o", "Elegível", True),
-        ("quarantine", COLOR_QUARANTINE, "x", "Quarentena", False),
-        ("exclude", COLOR_FROZEN, "d", "Excluído", False),
+    quarantine_cases = [
+        record
+        for record in cases
+        if record.get("role") == "development_pool" and record.get("quality_status") == "quarantine"
+    ]
+    ensure(len(quarantine_cases) == sum(quarantined), "quarantine cases mismatch")
+    reason_labels = {
+        "bis_zero_fraction_above_gate": "BIS=0 bruto > 10%",
+        "accepted_bis_zero_above_gate": "BIS=0 pós > 3%",
+        "accepted_window_fraction_below_gate": "Aceitas < 80%",
+        "no_accepted_windows": "Zero aceitas",
+        "global_quality_below_gate": "Qualidade < 0,35",
+        "bis_low_variance": "Desvio BIS < 2,0",
+    }
+    reason_counts: dict[str, int] = {}
+    for record in quarantine_cases:
+        for reason in record.get("exclusion_reasons", []):
+            ensure(reason in reason_labels, f"unmapped quarantine reason: {reason}")
+            reason_counts[reason] = reason_counts.get(reason, 0) + 1
+    ordered_reasons = sorted(reason_counts.items(), key=lambda item: (-item[1], item[0]))
+    ensure(bool(ordered_reasons), "no quarantine reasons found")
+    y_pos = list(range(len(ordered_reasons)))
+    counts = [count for _, count in ordered_reasons]
+    max_count = max(counts)
+    ax.barh(
+        y_pos,
+        counts,
+        height=0.58,
+        color=COLOR_QUARANTINE,
+        edgecolor="#A66A00",
+        linewidth=0.8,
     )
-    for status, color, marker, label, filled in styles:
-        selected = [record for record in records if record.get("quality_status") == status]
-        if not selected:
-            continue
-        xs = [
-            float(record["signal"].get("finite_fraction", float("nan"))) * 100
-            for record in selected
-        ]
-        ys = [
-            float(record.get("windows", {}).get("accepted_fraction", float("nan"))) * 100
-            for record in selected
-        ]
-        ax.plot(
-            xs,
-            ys,
-            marker=marker,
-            linestyle="none",
-            color=color,
-            markersize=5,
-            label=label,
-            markerfacecolor=color if filled else "none",
+    for idx, count in enumerate(counts):
+        ax.text(
+            count + max_count * 0.03,
+            idx,
+            f"{count}",
+            va="center",
+            ha="left",
+            fontsize=8,
+            color=".2",
         )
-    ax.axvline(min_finite, color="black", linewidth=1.0, linestyle=(0, (4, 2)))
-    # Rótulo do gate a meia altura: embaixo ele dividia espaço com a legenda e no
-    # topo encostava nos dois pontos de finitude 100% e janelas aceitas 100%.
     ax.text(
-        min_finite - 4,
-        50,
-        f"gate {min_finite:.0f}%",
-        fontsize=8,
-        color="black",
+        0.97,
+        0.08,
+        "Um caso pode falhar\nem >1 critério.",
+        transform=ax.transAxes,
         ha="right",
-        va="center",
+        va="bottom",
+        fontsize=6.8,
+        color=".35",
     )
     ax.set(
-        title="(b) Finitude × janelas aceitas",
-        xlabel="Amostras EEG finitas (%)",
-        ylabel="Janelas aceitas (%)",
-        xlim=(0, 104),
-        ylim=(0, 104),
+        yticks=y_pos,
+        yticklabels=[reason_labels[key] for key, _ in ordered_reasons],
+        xlabel="Casos reprovados",
+        xlim=(0, max_count * 1.24),
+        ylim=(len(ordered_reasons) - 0.4, -0.6),
     )
-    ax.legend(frameon=False, fontsize=8, loc="lower left", borderaxespad=0.6)
+    ax.set_title(f"(b) Quarentena ({len(quarantine_cases)} casos)", fontsize=9.5, loc="right")
 
+    grid[0].grid(axis="y", color=".9", linewidth=0.5)
+    grid[1].grid(axis="x", color=".9", linewidth=0.5)
     for axis in grid:
-        axis.grid(color=".9", linewidth=0.5)
         axis.spines["top"].set_visible(False)
         axis.spines["right"].set_visible(False)
     save_figure(fig, "corpus_panels", ["reports/corpus_manifest.json"])

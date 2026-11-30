@@ -85,8 +85,11 @@ artigo, e as capturas do LaTeX carregam a mesma leitura que os "Takeaway" abaixo
   com o cabeçalho na faixa livre de cima: em três linhas a anotação ficava mais
   alta que o passo entre as linhas do painel e os textos vizinhos se
   sobrepunham.
-- EWMA exploratório (span 10, pós-hoc, sem retreino): a versão suavizada usa o
-  mesmo marcador do braço com a metade esquerda preenchida e linhas/intervalos
+- EWMA exploratório (span 10, pós-hoc, sem retreino): nos gráficos de barras
+  (`comparison.png` e `pk_prediction.png`), a versão suavizada usa barras
+  hachuradas (`///`) ao lado da barra sólida bruta; nos gráficos de pontos e
+  intervalos (`bootstrap_offset.png` e `training_panels.png`), usa o mesmo
+  marcador do braço com a metade esquerda preenchida e linhas/intervalos
   pontilhados, sempre ao lado da versão bruta; onde não há bootstrap de $P_K$
   nem IC da inclinação EWMA, o valor aparece sem intervalo, sem estimativa.
 - Na trajetória, a curva EWMA span 10 é derivada na geração a partir das
@@ -183,34 +186,34 @@ artigo, e as capturas do LaTeX carregam a mesma leitura que os "Takeaway" abaixo
   heterogeneidade discreta (casos 88, 104 e 293 pioram 0,05–0,49 ponto BIS). Com
   EWMA span 10, os agregados caem nos dois benchmarks (Figshare misto 6,88 para
   6,01 e VitalDB misto 6,24 para 5,54), de forma exploratória.
-- Painéis: (a) MAE agregado e (b) Pearson agregado trazem, por benchmark, a
-  versão bruta e a EWMA span 10 (sub-lane inferior, rótulo "EWMA span 10" no
-  eixo, marcador semicircular e ligação pontilhada); (c) mostra o MAE pareado
-  por caso apenas na versão bruta, que é o foco do pareamento.
-- Legenda: a entrada do EWMA mostra **os dois** marcadores, o semicírculo do
-  ativo e o semiquadrado do misto. Com só o semicírculo, a legenda dizia que o
-  EWMA existia apenas para o ativo, embora os dois braços tenham a versão
-  suavizada no painel.
+- Painéis: (a) MAE agregado e (b) Pearson r agregado em barras horizontais
+  agrupadas por benchmark (barras sólidas = bruto; barras hachuradas = EWMA
+  span 10), com valores exatos rotulados na extremidade de cada barra; (c) mostra
+  o MAE pareado caso a caso na versão bruta nos 15 casos limpos do VitalDB, com
+  segmentos verdes destacando os 12 casos melhorados pelo checkpoint misto.
 - Grão e unidades: pareamento 1:1 por `case_id` e `n_windows`; 15 casos e
   29.199 janelas no VitalDB limpo. MAE em pontos BIS; Pearson sem unidade. Os
   agregados Figshare usam 5 casos/5.523 janelas.
 - Fontes: `reports/figshare_holdout_evaluation.json`,
   `reports/mixed_fixed_figshare_holdout.json`,
   `reports/vitaldb_external_validation.json`,
-  `reports/mixed_vitaldb_external.json` e, para os pontos EWMA span 10,
+  `reports/mixed_vitaldb_external.json` e, para os valores EWMA span 10,
   `reports/ewma_postprocess.json`.
 
 ## `pk_prediction.png`
 
 - Pergunta: o indicador ordena corretamente a profundidade observada, e quanto
   disso sobrevive à troca de fonte de dados?
-- Takeaway: no Figshare o ativo fica em Pk 0,773 e o misto em 0,775; no VitalDB
-  o ativo cai para 0,597 e o misto chega a 0,689. O misto melhora MAE e Pearson
-  no Figshare sem mover Pk, o que separa ganho de escala de ganho de ordenação.
-  Com EWMA span 10, o misto sobe para 0,794 no Figshare e 0,735 no VitalDB,
-  enquanto o ativo no VitalDB chega a 0,612.
-- Painéis: cada benchmark tem uma linha bruta (com IC 95% por caso) e uma linha
-  EWMA span 10 (sem IC, pois não há bootstrap de $P_K$ para o EWMA).
+- Takeaway: no Figshare o ativo fica em Pk 0,773, o misto em 0,775 e o Random
+  Forest espectral em 0,722; no VitalDB o RF espectral cai ao acaso (0,529) e a
+  CNN ativa cai para 0,597, enquanto a CNN mista recupera ordenação para 0,689.
+  Com EWMA span 10, o misto sobe para 0,794 no Figshare e 0,735 no VitalDB, e o
+  ativo chega a 0,798 e 0,612 (enquanto o RF no VitalDB permanece em 0,524).
+- Painéis: dois painéis lado a lado — (a) Figshare (5 casos) e (b) VitalDB (15
+  casos) — com barras verticais agrupadas por modelo (CNN ativa, CNN mista e RF
+  espectral): barra sólida = bruto (com IC 95% agrupado por caso nos braços CNN)
+  e barra hachurada = EWMA span 10; linha tracejada em 0,50 marca o nível de
+  acaso.
 - Métrica: probabilidade de predição Pk de Smith, Dutton e Smith
   (Anesthesiology 1996, 84:38-51), variante reescalada da associação ordinal de
   Kim; 1 é ordem perfeita e 0,5 é chance. Pares empatados na escala observada
@@ -221,8 +224,8 @@ artigo, e as capturas do LaTeX carregam a mesma leitura que os "Takeaway" abaixo
   IC 95% por reamostragem de casos (B=1.000, seed 42); Pk sem unidade.
 - Fontes: `reports/pk_figshare_active.json`, `reports/pk_figshare_mixed.json`,
   `reports/pk_vitaldb_active.json` e `reports/pk_vitaldb_mixed.json`, auditados
-  contra os quatro agregados históricos; os pontos EWMA span 10 vêm de
-  `reports/ewma_postprocess.json`.
+  contra os quatro agregados históricos; os pontos EWMA span 10 e RF bruto vêm
+  de `reports/ewma_postprocess.json`.
 
 ## `bootstrap_offset.png`
 
@@ -297,18 +300,18 @@ quando se mexe no referencial e não no modelo.
 
 ## `corpus_panels.png`
 
-- Pergunta: como o corpus se compõe e por que os dois gates de qualidade não são
-  redundantes?
+- Pergunta: como o corpus se compõe e quais critérios reprovam os casos em
+  quarentena?
 - Takeaway: os 101 arquivos dividem-se em categorias mutuamente exclusivas por
   fonte — 65 elegíveis de desenvolvimento (23 Figshare + 42 VitalDB), 21 em
   quarentena de desenvolvimento (1 Figshare + 20 VitalDB) e 15 congelados limpos
-  da coorte VitalDB travada — e um caso pode ter quase todo o EEG finito e
-  ainda perder janelas ou reprovar pelos gates anti-BIS=0 e sinal plano.
+  da coorte VitalDB travada — sendo o excesso de BIS=0 bruto (>10%) o critério
+  mais frequente na quarentena (19 dos 21 casos).
 - Painéis: (a) casos por fonte (24 Figshare + 77 VitalDB = 101), empilhando
   elegíveis de desenvolvimento, quarentena de desenvolvimento e congelados fora
   do pool, com a soma rotulada por fonte (os 15 congelados passam todos nos
-  gates limpos); (b) fração de amostras de EEG finitas contra fração de janelas
-  aceitas, com a linha tracejada no gate de 90% de finitude.
+  gates limpos); (b) barras horizontais com os motivos acionados nos 21 casos em
+  quarentena no pool de desenvolvimento (um caso pode acionar múltiplos critérios).
 - Fontes: `reports/corpus_manifest.json`.
 
 ## `training_panels.png`
