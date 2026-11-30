@@ -45,10 +45,14 @@
 
 \begin{abstract}
 BrainSniffer estimates the Bispectral Index (BIS) reference from frontal EEG using a compact 1-D convolutional network. On five held-out Figshare cases, mean absolute error (MAE) was 7.03 BIS points (Pk 0.773) against 8.86 (Pk 0.722) for a 14-feature spectral Random Forest baseline on the same split, and causal replay reproduced these predictions. Under quality gates excluding BIS=0 and flat-sensor outliers, on 15 locked clean VitalDB participants, MAE was 7.64 for the Figshare-only CNN (Pk 0.597), 10.29 for the spectral Random Forest (Pk 0.529), and 6.24 for the mixed CNN trained with 42 clean VitalDB participants (Pk 0.689; 5.62 with causal EWMA span 5). CPU processing took 1.5 ms per emission (95th percentile). These retrospective results do not establish clinical utility.
+
+\smallskip\noindent\textbf{Keywords:} Electroencephalography (EEG); Bispectral Index (BIS); 1-D Convolutional Neural Network; Causal Filtering; Cross-Corpus Evaluation.
 \end{abstract}
 
 \begin{resumo}
 O BrainSniffer estima a referência do Índice Bispectral (BIS) a partir de EEG frontal com uma rede convolucional 1-D compacta. Em cinco casos de teste do Figshare, o erro absoluto médio (MAE) foi de 7,03 pontos BIS ($P_K$ 0,773), contra 8,86 ($P_K$ 0,722) de um baseline espectral em Random Forest de 14 atributos na mesma partição, reproduzido em replay causal. Sob gates contra BIS=0 anômalo e sinal plano, em 15 participantes travados limpos do VitalDB, o MAE foi de 7,64 na CNN só Figshare ($P_K$ 0,597), 10,29 no Random Forest ($P_K$ 0,529) e 6,24 na CNN mista treinada com 42 participantes limpos ($P_K$ 0,689; 5,62 com EWMA span 5). A CPU levou 1,5 ms por emissão (p95). Resultados retrospectivos, sem evidência de utilidade clínica.
+
+\smallskip\noindent\textbf{Palavras-chave:} Eletroencefalografia (EEG); Índice Bispectral (BIS); Rede Neural Convolucional 1-D; Filtragem Causal; Avaliação entre Corpora.
 \end{resumo}
 
 \section{Introdução}
@@ -308,6 +312,9 @@ Ao estender a avaliação para 15 participantes inéditos na coorte travada limp
 
 \subsection*{Disponibilidade}
 Código em \url{https://github.com/Bruno-BRG/brainsniffer} (MIT), com relatórios e hashes. Dados não redistribuídos: Figshare (CC BY 4.0) e VitalDB (CC BY-NC-SA 4.0) são baixados pela CLI. Os pesos não são publicados; os obtidos com VitalDB ficam restritos a pesquisa.
+
+\subsection*{Declaração de uso de inteligência artificial}
+Ferramentas baseadas em modelos de linguagem da família Gemini (Google) foram utilizadas exclusivamente como apoio à revisão textual, abrangendo correção gramatical, clareza de redação e ajustes de formatação no documento em \LaTeX. Toda a concepção metodológica, condução experimental, conferência dos resultados numéricos, citações e responsabilidade integral pelo conteúdo final permaneceram sob autoria e revisão humana.
 
 \bibliographystyle{sbc}
 \bibliography{referencias}
