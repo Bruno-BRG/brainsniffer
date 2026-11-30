@@ -9,7 +9,7 @@ Cria apenas arquivos NOVOS:
   case_ids, checkpoint_sha256, window_count), gravados em ZIP determinístico; a predição
   do RF usa redução sequencial das árvores para ser bit-reprodutível.
 - ``reports/spectral_baseline_vitaldb.json``: RF espectral treinado no split de treino do
-  checkpoint ativo e avaliado nas 38.730 janelas externas do VitalDB.
+  checkpoint ativo e avaliado nas 29.199 janelas externas do VitalDB.
 - ``reports/paired_bootstrap.json``: bootstrap pareado por caso (B=1000, seed 42), teste
   pareado de MAE por caso (sinais/Wilcoxon) e tabelas por caso.
 - ``reports/calibration_analysis.json``: reta predito~referência, Bland–Altman,
@@ -78,11 +78,11 @@ SEED = 42
 CHECKPOINT_ACTIVE = ROOT / "models" / "brainsniffer_cnn.pt"
 CHECKPOINT_MIXED = ROOT / "models" / "brainsniffer_corpus_fixed.pt"
 CHECKPOINT_ACTIVE_SHA256 = "fde8e45fff2fa5414944686fd086fc3dd42248f247c7fb4ea1e31aa00618ee8c"
-CHECKPOINT_MIXED_SHA256 = "9fbfc4e88a629d93f615593ca361bcf441fe21a32bfb1abdd626d8bc93c6023b"
+CHECKPOINT_MIXED_SHA256 = "c1e3fa83245a2e83d80fdf21b0ccdb3a191132e6fb9df42bf7f44d5fb639e162"
 
 FIGSHARE_HOLDOUT_CASES = ("case19", "case3", "case4", "case5", "case9")
 FIGSHARE_HOLDOUT_PATHS = [ROOT / "data" / "raw" / f"{case}.mat" for case in FIGSHARE_HOLDOUT_CASES]
-VITALDB_PATHS = sorted((ROOT / "data" / "vitaldb").glob("vitaldb_case*.npz"))
+VITALDB_PATHS = sorted((ROOT / "data" / "vitaldb_external_v2").glob("vitaldb_case*.npz"))
 FIGSHARE_RAW_PATHS = sorted((ROOT / "data" / "raw").glob("case*.mat"))
 
 TMP_OUT = ROOT / "tmp" / "reanalysis"
@@ -527,8 +527,8 @@ def _recompute_rf_vitaldb() -> tuple[Arm, dict[str, object], dict[str, object]]:
         )
     model, feature_names = _fit_spectral_rf(train_windows)
     evaluation_windows = load_windows(VITALDB_PATHS, PREPROCESS, min_quality=MIN_QUALITY)
-    if int(evaluation_windows.signals.shape[0]) != 38730:
-        raise VerificationError("RF VitalDB: esperado 38.730 janelas externas")
+    if int(evaluation_windows.signals.shape[0]) != 29199:
+        raise VerificationError("RF VitalDB: esperado 29.199 janelas externas")
     prediction = _spectral_predict(model, evaluation_windows)
     target = np.asarray(evaluation_windows.bis, dtype=np.float64)
     case_ids = np.asarray(evaluation_windows.case_ids, dtype=str)
@@ -582,7 +582,7 @@ def _recompute_rf_vitaldb() -> tuple[Arm, dict[str, object], dict[str, object]]:
         "test_case_ids": sorted(np.unique(case_ids).tolist()),
         "test_dataset": {"n_cases": arm.n_cases, "n_windows": arm.n_windows},
         "effective_configuration": {
-            "data_dir": "data/raw + data/vitaldb",
+            "data_dir": "data/raw + data/vitaldb_external_v2",
             "min_quality": MIN_QUALITY,
             "feature_sampling_rate": PREPROCESS.sampling_rate,
             "preprocess_config": asdict(PREPROCESS),
@@ -615,7 +615,7 @@ def _recompute_rf_vitaldb() -> tuple[Arm, dict[str, object], dict[str, object]]:
         "train_n_windows": n_train_windows,
         "test_n_windows": arm.n_windows,
         "expected_train_n_windows": 15894,
-        "expected_test_n_windows": 38730,
+        "expected_test_n_windows": 29199,
     }
 
 
@@ -1079,7 +1079,9 @@ def main() -> int:
             "vitaldb_casewise_mae_test": {
                 **casewise_test,
                 "comparison": casewise_test["comparison"],
-                "expected": "14/15 casos com MAE menor no braço misto (relatado no TCC)",
+                "expected": (
+                    "contagem pareada observada nos 15 casos VitalDB limpos da coorte travada"
+                ),
             },
             "per_case_tables": per_case_tables,
             "verification": verification,

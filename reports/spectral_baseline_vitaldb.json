@@ -3,38 +3,43 @@
   "bootstrap_seed": 42,
   "case_bootstrap": {
     "bias": {
-      "lower_95": -0.893950803312,
-      "mean": 3.482493270675,
-      "upper_95": 8.529298071452
+      "lower_95": -0.43647578578,
+      "mean": 2.168363990231,
+      "upper_95": 4.742243710226
+    },
+    "ccc": {
+      "lower_95": 0.170451009739,
+      "mean": 0.29819017293,
+      "upper_95": 0.420202640144
     },
     "mae": {
-      "lower_95": 11.97920777508,
-      "mean": 13.715796777394,
-      "upper_95": 16.011989208902
+      "lower_95": 9.50056366553,
+      "mean": 10.331845002826,
+      "upper_95": 11.094700301064
     },
     "pearson_r": {
-      "lower_95": -0.162036667962,
-      "mean": -0.037682627828,
-      "upper_95": 0.111032526626
+      "lower_95": 0.175190205545,
+      "mean": 0.311571866002,
+      "upper_95": 0.448954113138
     },
     "rmse": {
-      "lower_95": 17.631982149811,
-      "mean": 20.31513960385,
-      "upper_95": 23.364149204184
+      "lower_95": 13.316474857219,
+      "mean": 14.36527183795,
+      "upper_95": 15.289956679484
     },
     "stage_accuracy": {
-      "lower_95": 0.321028363755,
-      "mean": 0.414130760914,
-      "upper_95": 0.502057135344
+      "lower_95": 0.385521716533,
+      "mean": 0.427068040253,
+      "upper_95": 0.474562503186
     },
     "stage_macro_f1": {
-      "lower_95": 0.271059362992,
-      "mean": 0.323290222405,
-      "upper_95": 0.374607271204
+      "lower_95": 0.326225666137,
+      "mean": 0.367731330898,
+      "upper_95": 0.408878114643
     }
   },
   "effective_configuration": {
-    "data_dir": "data/raw + data/vitaldb",
+    "data_dir": "data/raw + data/vitaldb_external_v2",
     "estimator": {
       "class": "sklearn.ensemble.RandomForestRegressor",
       "parameters": {
@@ -58,7 +63,8 @@
       "notch_hz": 50.0,
       "notch_quality": 30.0,
       "sampling_rate": 128,
-      "window_seconds": 5.0
+      "window_seconds": 5.0,
+      "winsor_uv": null
     }
   },
   "feature_names": [
@@ -79,279 +85,295 @@
   ],
   "input_files": [
     {
-      "path": "data\\vitaldb\\vitaldb_case1.npz",
-      "sha256": "d7deabed88cf2fcdb92b07828b0e6424dfc604c1d2e67d057e2d94d06fc6e351",
-      "size_bytes": 2846245
+      "path": "data\\vitaldb_external_v2\\vitaldb_case104.npz",
+      "sha256": "c7a0dbf9e8ca4ab78a6fb1c9940bed106c2a9fe7256934cffaa6373f8a994e5b",
+      "size_bytes": 3202428
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case10.npz",
-      "sha256": "522d599996806043cb4397582f057d1fe000c36831a7799e9ed1fd77d39278df",
-      "size_bytes": 5224987
+      "path": "data\\vitaldb_external_v2\\vitaldb_case109.npz",
+      "sha256": "35939781cb250d9f1b3586601be66f96652daacdd6e06be03fcd6c9ebac0ddac",
+      "size_bytes": 3687340
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case12.npz",
-      "sha256": "c0144924216772e77f38bb364bd848ba5c4f9e44c30c3349a56df92dd0ed8958",
-      "size_bytes": 7542406
+      "path": "data\\vitaldb_external_v2\\vitaldb_case117.npz",
+      "sha256": "355a93f91545fec84abe865b180274d0e1db7e7fcd01e9f91c9e1a037d1c602a",
+      "size_bytes": 2945391
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case13.npz",
-      "sha256": "9cdd7cfd1daaaa4ed698cce686a79b73e2bb91d09c55c11839baa50bd4219c33",
-      "size_bytes": 2595201
+      "path": "data\\vitaldb_external_v2\\vitaldb_case121.npz",
+      "sha256": "2b97eb0cd86ce71143b2fc552ed09dfd5933239cd002b810aae230d0ffa4170a",
+      "size_bytes": 1850024
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case14.npz",
-      "sha256": "140a288d153d320f7a14310e193176176746de25e04673e3589433f78639a741",
-      "size_bytes": 1014678
+      "path": "data\\vitaldb_external_v2\\vitaldb_case204.npz",
+      "sha256": "a88999bf3ea025defc2b3df7b62a1612f123a22ad9ed8dbe36154e20e06241d8",
+      "size_bytes": 3068286
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case16.npz",
-      "sha256": "d50b021c41554c844bb0917912928ff17dff8f55917fd12436d1dd263e51edb5",
-      "size_bytes": 3353203
+      "path": "data\\vitaldb_external_v2\\vitaldb_case212.npz",
+      "sha256": "4f0778ac9b1c2ad2f11df2dcd293a6087bd8385754d36552c1bcdd9df8b4dbbc",
+      "size_bytes": 773575
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case17.npz",
-      "sha256": "2187ba516a6c4cb36d5f2317e522dcaab027f8964e27dd3d79b5da07bd27bd23",
-      "size_bytes": 5007601
+      "path": "data\\vitaldb_external_v2\\vitaldb_case250.npz",
+      "sha256": "d25fc19f2bf020af5a7712f3ab1f9ea92183de58d437594948e92f8c55a66ff1",
+      "size_bytes": 2971833
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case2.npz",
-      "sha256": "db934a20f45fc2aacea7d4e63aef08a6ad215d44644a696358524185b86003d9",
-      "size_bytes": 3872841
+      "path": "data\\vitaldb_external_v2\\vitaldb_case258.npz",
+      "sha256": "82ed21823a076b3eac6f9a07fc7ef9ae2264ec7e7e0b8155410ba7633739518d",
+      "size_bytes": 2337357
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case3.npz",
-      "sha256": "de08d7657802d0a292c1a4db47c6093e31a260b159fa6408a8874b34ff7cd592",
-      "size_bytes": 993903
+      "path": "data\\vitaldb_external_v2\\vitaldb_case279.npz",
+      "sha256": "347d3bfae7d94d101d9533450e826fbbe5931f5802b0074aa044e43c73bbc4d3",
+      "size_bytes": 1956770
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case4.npz",
-      "sha256": "be6d41513a2aa8a4c7b31f18c0f7e1e6330981c3978264c521c8ca9e29bdea51",
-      "size_bytes": 5084242
+      "path": "data\\vitaldb_external_v2\\vitaldb_case284.npz",
+      "sha256": "525127e2c1fb90b1289b3eec01e199b55b0159b0386f886af1bffdb6e4e13ec5",
+      "size_bytes": 4240383
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case5.npz",
-      "sha256": "abd4ce5ec928c66b6c9116b2e051557d73b3d5d29837afe86d08717786a6632f",
-      "size_bytes": 5034963
+      "path": "data\\vitaldb_external_v2\\vitaldb_case293.npz",
+      "sha256": "a678439eace5b05a4aafb94577dec7ad80fa7e5c77e15887c5abd6d473c86d08",
+      "size_bytes": 2937946
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case6.npz",
-      "sha256": "fda94791d476b812a81a35e51795e1e56bec569bccffe5f9af8f80d9af072633",
-      "size_bytes": 913396
+      "path": "data\\vitaldb_external_v2\\vitaldb_case316.npz",
+      "sha256": "b249e9a95f52271d357b27353c60d94c6643fb7d191f7cafda1cf309a37ac425",
+      "size_bytes": 1367354
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case7.npz",
-      "sha256": "9c4af0cc5f0ca0f1fa62de2450e52c09a324317d2ebb8eedba17c1d6cd0c34b7",
-      "size_bytes": 1820249
+      "path": "data\\vitaldb_external_v2\\vitaldb_case54.npz",
+      "sha256": "8fc9c17fb21a5ff1964e1c2952fe676f26dda212314370bdee456fa9a200f0a9",
+      "size_bytes": 3827062
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case8.npz",
-      "sha256": "ae84855735e9af405db649b4a5165edbf5e44ab2f48fbf835059f19c64c81255",
-      "size_bytes": 1464710
+      "path": "data\\vitaldb_external_v2\\vitaldb_case71.npz",
+      "sha256": "47aa66cd21630b78c11e71231fdd658d80e7261e76a426af27c0872b5bde2ffb",
+      "size_bytes": 1621410
     },
     {
-      "path": "data\\vitaldb\\vitaldb_case9.npz",
-      "sha256": "83e06e78a5a7177f9e50095e255ebc94b12a0b99b64f7f919a7ff8afd33b76b3",
-      "size_bytes": 1061909
+      "path": "data\\vitaldb_external_v2\\vitaldb_case88.npz",
+      "sha256": "722cd518b1a1c60da25a52af1a82461b3cff49ed77a2a766670ad686f7b733e4",
+      "size_bytes": 2022625
     }
   ],
   "metrics": {
-    "bias": 3.390510350757,
-    "mae": 13.620601915697,
-    "n": 38730.0,
-    "pearson_r": -0.036297667927,
-    "rmse": 20.245874294507,
-    "stage_accuracy": 0.418900077459,
-    "stage_macro_f1": 0.329679108763
+    "bias": 2.15475619856,
+    "ccc": 0.303316696565,
+    "mae": 10.289300410088,
+    "n": 29199.0,
+    "pearson_r": 0.3141701491,
+    "rmse": 14.328532870894,
+    "stage_accuracy": 0.42775437515,
+    "stage_macro_f1": 0.37176921403
   },
   "model_fingerprint": "3de006998efade2ab48a0c917caf68510577418733e30f5d4205bfedc2768bb5",
   "numeric_precision_decimal_places": 12,
   "per_case": [
     {
-      "bias": 0.745030640012,
-      "case_id": "vitaldb_case1",
-      "mae": 16.281403770403,
-      "n": 2302.0,
-      "n_windows": 2302,
-      "pearson_r": -0.303727883669,
-      "pk": 0.42578710872,
-      "rmse": 23.547021939829,
-      "stage_accuracy": 0.380973066898,
-      "stage_macro_f1": 0.281876348186
+      "bias": 1.832660597286,
+      "case_id": "vitaldb_case104",
+      "ccc": -0.05856246687,
+      "mae": 9.005718645863,
+      "n": 2502.0,
+      "n_windows": 2502,
+      "pearson_r": -0.060548382446,
+      "pk": 0.442820742852,
+      "rmse": 12.299771436781,
+      "stage_accuracy": 0.494804156675,
+      "stage_macro_f1": 0.272283706431
     },
     {
-      "bias": -7.659735072495,
-      "case_id": "vitaldb_case10",
-      "mae": 11.964804036724,
-      "n": 4183.0,
-      "n_windows": 4183,
-      "pearson_r": -0.040865416755,
-      "pk": 0.497136599339,
-      "rmse": 15.306841331025,
-      "stage_accuracy": 0.15013148458,
-      "stage_macro_f1": 0.128206054272
+      "bias": -2.602059707228,
+      "case_id": "vitaldb_case109",
+      "ccc": -0.098997511891,
+      "mae": 10.789139118369,
+      "n": 2857.0,
+      "n_windows": 2857,
+      "pearson_r": -0.104371441284,
+      "pk": 0.539156378697,
+      "rmse": 16.240124808685,
+      "stage_accuracy": 0.413720686034,
+      "stage_macro_f1": 0.245321855431
     },
     {
-      "bias": -4.616883634334,
-      "case_id": "vitaldb_case12",
-      "mae": 9.428598531136,
-      "n": 6230.0,
-      "n_windows": 6230,
-      "pearson_r": -0.181154051082,
-      "pk": 0.637179943271,
-      "rmse": 13.782740233309,
-      "stage_accuracy": 0.550561797753,
-      "stage_macro_f1": 0.248681992896
+      "bias": -5.616214867992,
+      "case_id": "vitaldb_case117",
+      "ccc": 0.145024729331,
+      "mae": 11.50324503427,
+      "n": 2166.0,
+      "n_windows": 2166,
+      "pearson_r": 0.168719078594,
+      "pk": 0.538947805726,
+      "rmse": 15.107542466739,
+      "stage_accuracy": 0.253924284395,
+      "stage_macro_f1": 0.225380440103
     },
     {
-      "bias": 17.343105223178,
-      "case_id": "vitaldb_case13",
-      "mae": 21.054543505312,
-      "n": 2084.0,
-      "n_windows": 2084,
-      "pearson_r": 0.008229449998,
-      "pk": 0.432045874746,
-      "rmse": 29.468026426257,
-      "stage_accuracy": 0.384357005758,
-      "stage_macro_f1": 0.30625998359
+      "bias": 2.057531198267,
+      "case_id": "vitaldb_case121",
+      "ccc": 0.464002998636,
+      "mae": 11.596353822988,
+      "n": 1389.0,
+      "n_windows": 1389,
+      "pearson_r": 0.54013138564,
+      "pk": 0.623867986812,
+      "rmse": 16.82247083723,
+      "stage_accuracy": 0.460043196544,
+      "stage_macro_f1": 0.411389019673
     },
     {
-      "bias": 14.444578777038,
-      "case_id": "vitaldb_case14",
-      "mae": 20.591200163175,
-      "n": 810.0,
-      "n_windows": 810,
-      "pearson_r": -0.144693684621,
-      "pk": 0.464285602707,
-      "rmse": 29.771192242543,
-      "stage_accuracy": 0.367901234568,
-      "stage_macro_f1": 0.322667554132
+      "bias": 7.243325434774,
+      "case_id": "vitaldb_case204",
+      "ccc": 0.128592229248,
+      "mae": 11.829413695828,
+      "n": 2226.0,
+      "n_windows": 2226,
+      "pearson_r": 0.166076839719,
+      "pk": 0.523633249582,
+      "rmse": 15.517050832092,
+      "stage_accuracy": 0.409703504043,
+      "stage_macro_f1": 0.270852925281
     },
     {
-      "bias": 6.236615103743,
-      "case_id": "vitaldb_case16",
-      "mae": 10.935507314267,
-      "n": 2440.0,
-      "n_windows": 2440,
-      "pearson_r": 0.283309958356,
-      "pk": 0.541201280753,
-      "rmse": 14.564994370999,
-      "stage_accuracy": 0.405327868852,
-      "stage_macro_f1": 0.369054440664
+      "bias": -7.817825387313,
+      "case_id": "vitaldb_case212",
+      "ccc": 0.413490658383,
+      "mae": 9.963228042295,
+      "n": 574.0,
+      "n_windows": 574,
+      "pearson_r": 0.542216527706,
+      "pk": 0.66632992125,
+      "rmse": 12.294150536649,
+      "stage_accuracy": 0.5,
+      "stage_macro_f1": 0.315707728007
     },
     {
-      "bias": 12.082478627329,
-      "case_id": "vitaldb_case17",
-      "mae": 15.694184112802,
-      "n": 4056.0,
-      "n_windows": 4056,
-      "pearson_r": -0.038872467472,
-      "pk": 0.463771824389,
-      "rmse": 21.521842268805,
-      "stage_accuracy": 0.336291913215,
-      "stage_macro_f1": 0.251712136741
+      "bias": 2.886416044693,
+      "case_id": "vitaldb_case250",
+      "ccc": 0.183373609106,
+      "mae": 12.311090335742,
+      "n": 2206.0,
+      "n_windows": 2206,
+      "pearson_r": 0.18989128429,
+      "pk": 0.524212093244,
+      "rmse": 16.906560107057,
+      "stage_accuracy": 0.389845874887,
+      "stage_macro_f1": 0.296081726346
     },
     {
-      "bias": -5.272203055344,
-      "case_id": "vitaldb_case2",
-      "mae": 11.927257976909,
-      "n": 3125.0,
-      "n_windows": 3125,
-      "pearson_r": 0.095901781103,
-      "pk": 0.669798940947,
-      "rmse": 17.363272978298,
-      "stage_accuracy": 0.35008,
-      "stage_macro_f1": 0.314580118683
+      "bias": 8.665759028135,
+      "case_id": "vitaldb_case258",
+      "ccc": 0.153128473313,
+      "mae": 12.499361695627,
+      "n": 1752.0,
+      "n_windows": 1752,
+      "pearson_r": 0.200190720211,
+      "pk": 0.495217636995,
+      "rmse": 16.528373584571,
+      "stage_accuracy": 0.424657534247,
+      "stage_macro_f1": 0.325529427679
     },
     {
-      "bias": 14.693105983332,
-      "case_id": "vitaldb_case3",
-      "mae": 21.42811746351,
-      "n": 863.0,
-      "n_windows": 863,
-      "pearson_r": 0.023954266125,
-      "pk": 0.445476168821,
-      "rmse": 30.82966074614,
-      "stage_accuracy": 0.312862108922,
-      "stage_macro_f1": 0.27605082197
+      "bias": -3.377300236483,
+      "case_id": "vitaldb_case279",
+      "ccc": 0.699027765244,
+      "mae": 6.988761058497,
+      "n": 1413.0,
+      "n_windows": 1413,
+      "pearson_r": 0.743028649527,
+      "pk": 0.70869457928,
+      "rmse": 11.870935497441,
+      "stage_accuracy": 0.65322009908,
+      "stage_macro_f1": 0.507938677241
     },
     {
-      "bias": 4.884215689293,
-      "case_id": "vitaldb_case4",
-      "mae": 12.181563224191,
-      "n": 4138.0,
-      "n_windows": 4138,
-      "pearson_r": 0.367521539645,
-      "pk": 0.512682222431,
-      "rmse": 18.278995969117,
-      "stage_accuracy": 0.478733687772,
-      "stage_macro_f1": 0.348404912261
+      "bias": 7.973378081953,
+      "case_id": "vitaldb_case284",
+      "ccc": 0.472353297596,
+      "mae": 10.475114068275,
+      "n": 3288.0,
+      "n_windows": 3288,
+      "pearson_r": 0.600684534182,
+      "pk": 0.531812108417,
+      "rmse": 13.383168287728,
+      "stage_accuracy": 0.356751824818,
+      "stage_macro_f1": 0.384060810457
     },
     {
-      "bias": 3.935586515215,
-      "case_id": "vitaldb_case5",
-      "mae": 11.963962145337,
-      "n": 4301.0,
-      "n_windows": 4301,
-      "pearson_r": -0.234488211426,
-      "pk": 0.481418545646,
-      "rmse": 19.349073020533,
-      "stage_accuracy": 0.669611718205,
-      "stage_macro_f1": 0.249349800498
+      "bias": -1.059609728805,
+      "case_id": "vitaldb_case293",
+      "ccc": 0.511574150633,
+      "mae": 7.769230836946,
+      "n": 2266.0,
+      "n_windows": 2266,
+      "pearson_r": 0.527651766054,
+      "pk": 0.591021799046,
+      "rmse": 11.397328592558,
+      "stage_accuracy": 0.530891438658,
+      "stage_macro_f1": 0.401918549134
     },
     {
-      "bias": -4.426230945757,
-      "case_id": "vitaldb_case6",
-      "mae": 13.662248619065,
-      "n": 691.0,
-      "n_windows": 691,
-      "pearson_r": 0.041460284487,
-      "pk": 0.554704558433,
-      "rmse": 18.928755030633,
-      "stage_accuracy": 0.383502170767,
-      "stage_macro_f1": 0.287504256794
+      "bias": 8.161736525585,
+      "case_id": "vitaldb_case316",
+      "ccc": 0.426956723386,
+      "mae": 11.679307302791,
+      "n": 1017.0,
+      "n_windows": 1017,
+      "pearson_r": 0.535194502892,
+      "pk": 0.602137610878,
+      "rmse": 14.741761285756,
+      "stage_accuracy": 0.412979351032,
+      "stage_macro_f1": 0.360830481407
     },
     {
-      "bias": 9.504656673866,
-      "case_id": "vitaldb_case7",
-      "mae": 12.79864981608,
-      "n": 1444.0,
-      "n_windows": 1444,
-      "pearson_r": 0.018226133156,
-      "pk": 0.544415867097,
-      "rmse": 21.520311503725,
-      "stage_accuracy": 0.486842105263,
-      "stage_macro_f1": 0.353445662245
+      "bias": 5.156079881901,
+      "case_id": "vitaldb_case54",
+      "ccc": 0.18000626782,
+      "mae": 9.497180524416,
+      "n": 2861.0,
+      "n_windows": 2861,
+      "pearson_r": 0.204906529383,
+      "pk": 0.514057468508,
+      "rmse": 14.1324452799,
+      "stage_accuracy": 0.420831876966,
+      "stage_macro_f1": 0.32332977902
     },
     {
-      "bias": 19.075232978063,
-      "case_id": "vitaldb_case8",
-      "mae": 21.807159118184,
-      "n": 1176.0,
-      "n_windows": 1176,
-      "pearson_r": -0.214734774603,
-      "pk": 0.4459782844,
-      "rmse": 29.172669671298,
-      "stage_accuracy": 0.299319727891,
-      "stage_macro_f1": 0.188924446668
+      "bias": -5.453483705664,
+      "case_id": "vitaldb_case71",
+      "ccc": 0.389208265284,
+      "mae": 8.05063328657,
+      "n": 1191.0,
+      "n_windows": 1191,
+      "pearson_r": 0.497623505584,
+      "pk": 0.610416613732,
+      "rmse": 10.091170244176,
+      "stage_accuracy": 0.382031905961,
+      "stage_macro_f1": 0.349298838406
     },
     {
-      "bias": 13.410616985271,
-      "case_id": "vitaldb_case9",
-      "mae": 21.607494435726,
-      "n": 887.0,
-      "n_windows": 887,
-      "pearson_r": -0.075923776463,
-      "pk": 0.493200334157,
-      "rmse": 30.755844174083,
-      "stage_accuracy": 0.329199549042,
-      "stage_macro_f1": 0.255035140698
+      "bias": 4.215997702317,
+      "case_id": "vitaldb_case88",
+      "ccc": 0.385916890104,
+      "mae": 9.65040941772,
+      "n": 1491.0,
+      "n_windows": 1491,
+      "pearson_r": 0.445671681304,
+      "pk": 0.58853118984,
+      "rmse": 12.878588717778,
+      "stage_accuracy": 0.469483568075,
+      "stage_macro_f1": 0.394748358996
     }
   ],
-  "pk": 0.502444132597,
+  "pk": 0.529007169625,
   "pk_bootstrap": {
-    "lower_95": 0.446678467263,
-    "mean": 0.502350284965,
-    "upper_95": 0.551163171972
+    "lower_95": 0.492000851482,
+    "mean": 0.531140613575,
+    "upper_95": 0.57900094636
   },
   "prediction_accumulation": "soma sequencial das 100 árvores (bit-reprodutível); o predict padrão do sklearn acumula em paralelo com ordem não determinística (<=3e-14)",
   "protocol": "external_spectral_baseline",
@@ -363,25 +385,25 @@
   "source_checkpoint": "models/brainsniffer_cnn.pt",
   "source_checkpoint_sha256": "fde8e45fff2fa5414944686fd086fc3dd42248f247c7fb4ea1e31aa00618ee8c",
   "test_case_ids": [
-    "vitaldb_case1",
-    "vitaldb_case10",
-    "vitaldb_case12",
-    "vitaldb_case13",
-    "vitaldb_case14",
-    "vitaldb_case16",
-    "vitaldb_case17",
-    "vitaldb_case2",
-    "vitaldb_case3",
-    "vitaldb_case4",
-    "vitaldb_case5",
-    "vitaldb_case6",
-    "vitaldb_case7",
-    "vitaldb_case8",
-    "vitaldb_case9"
+    "vitaldb_case104",
+    "vitaldb_case109",
+    "vitaldb_case117",
+    "vitaldb_case121",
+    "vitaldb_case204",
+    "vitaldb_case212",
+    "vitaldb_case250",
+    "vitaldb_case258",
+    "vitaldb_case279",
+    "vitaldb_case284",
+    "vitaldb_case293",
+    "vitaldb_case316",
+    "vitaldb_case54",
+    "vitaldb_case71",
+    "vitaldb_case88"
   ],
   "test_dataset": {
     "n_cases": 15,
-    "n_windows": 38730
+    "n_windows": 29199
   },
   "train_cases": [
     "case1",

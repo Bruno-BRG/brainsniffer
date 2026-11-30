@@ -13,27 +13,28 @@
 \usepackage{flafter}
 \usepackage{float}
 \usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\DeclareRobustCommand{\refdoi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
 
 % Template SBC sem alterações de formatação: corpo do texto e bibliografia
 % seguem o padrão original (sbc-template.sty). Os floats são ancorados no
 % ponto de citação com [H] (pacote float, já carregado).
-% Pontos de quebra para o nome do corpus, que o TeX não hifeniza sozinho e
-% recorrentemente deixa estourar a linha. Não altera a formatação do template.
 \hyphenation{Fig-sha-re}
-\setlength{\intextsep}{6pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{4pt}
-\setlength{\belowcaptionskip}{4pt}
-% O template usa \flushbottom, que estica o espaço vertical entre parágrafos
-% para igualar a altura das páginas e abre vãos visíveis. O texto usa
-% \raggedbottom: cada página termina onde o conteúdo termina, sem esticar.
-\raggedbottom
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.10}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{2}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\emergencystretch=2em
 
-
-\newcommand{\pendente}[1]{\textbf{[PENDENTE: #1]}}
 
 \title{BrainSniffer: uma CNN compacta e causal para estimar a referência BIS a partir de EEG frontal}
 
-\author{Bruno Rocha Guimarães\inst{1}\and Igor Gonzales Pimenta\inst{1}\and José Garcia Vivas Miranda\inst{1}}
+\author{Bruno Rocha Guimarães\inst{1}\and Igor Gonzales Pimenta\inst{1}}
 
 \address{Ciência da Computação -- Centro Universitário Jorge Amado\\
   Salvador, Bahia -- Brasil}
@@ -43,284 +44,266 @@
 \maketitle
 
 \begin{abstract}
-BrainSniffer is a compact, causal convolutional network that estimates a Bispectral Index (BIS) reference label from frontal electroencephalography (EEG), designed so that its processing chain can run in real time. It uses five-second windows at 128 Hz, 0.15M parameters, ten training epochs, and partitions grouped by case or subject, so no case crosses partitions. On a five-case Figshare holdout the active checkpoint reached mean absolute error (MAE) 7.03, below the ten-point BIS reading scale, with ordinal prediction probability (Pk) 0.773 (the numbers come from offline evaluation; a causal replay of the same holdout reproduced the predictions to within $2\times10^{-5}$ BIS points); on 15 VitalDB cases the same checkpoint degraded to 12.43 with Pk 0.515, indistinguishable from chance. A causal per-case exponential smoothing (EWMA, applied to frozen predictions, no retraining) is the whole of its temporal machinery and brings the mixed candidate to 5.84 MAE on Figshare, the same order of magnitude as a published TCN-BiLSTM reporting 6.03 $\pm$ 0.38 with seven times more parameters (protocols differ, so this is not a ranking); the gain does not transport to VitalDB (7.89). These results are retrospective and exploratory, and the ten-point BIS reference is a reading scale, not evidence of equivalence, acceptability or non-inferiority. BrainSniffer neither measures consciousness nor supports clinical decisions, alarms, or drug dosing.
-
-\textbf{Keywords:} frontal EEG; BIS reference label; compact convolutional network; grouped validation; domain shift; causal smoothing; deployability.
+BrainSniffer estimates the Bispectral Index (BIS) reference from frontal EEG using a compact 1-D convolutional network. On five held-out Figshare cases, mean absolute error (MAE) was 7.03 BIS points (Pk 0.773) against 8.86 (Pk 0.722) for a 14-feature spectral Random Forest baseline on the same split, and causal replay reproduced these predictions. Under quality gates excluding BIS=0 and flat-sensor outliers, on 15 locked clean VitalDB participants, MAE was 7.64 for the Figshare-only CNN (Pk 0.597), 10.29 for the spectral Random Forest (Pk 0.529), and 6.24 for the mixed CNN trained with 42 clean VitalDB participants (Pk 0.689; 5.62 with causal EWMA span 5). CPU processing took 1.5 ms per emission (95th percentile). These retrospective results do not establish clinical utility.
 \end{abstract}
 
 \begin{resumo}
-O BrainSniffer é uma rede convolucional compacta e causal que estima, a partir de eletroencefalografia (EEG) frontal, um rótulo de referência do Índice Bispectral (BIS), projetada para que sua cadeia de processamento possa rodar em tempo real. Ela usa janelas de cinco segundos a 128 Hz, 0,15M de parâmetros, dez épocas de treino e partições agrupadas por caso ou pessoa, de modo que nenhum caso cruza partições. Em cinco casos Figshare, o checkpoint ativo obteve erro absoluto médio (MAE) 7,03, abaixo da escala de leitura de dez pontos BIS, com probabilidade de predição $P_K$ 0,773 (os números vêm da avaliação offline; o replay causal do mesmo holdout reproduziu as predições com diferença de até $2\times10^{-5}$ ponto BIS); nos 15 casos VitalDB, o mesmo checkpoint degradou para 12,43 com $P_K$ 0,515, indistinguível do acaso. Uma suavização exponencial causal por caso (EWMA, aplicada a predições congeladas, sem retreino) é toda a sua maquinaria temporal e leva o candidato misto a 5,84 de MAE no Figshare, na mesma ordem de grandeza de um TCN-BiLSTM publicado que reporta 6,03 $\pm$ 0,38 com sete vezes mais parâmetros (os protocolos diferem; não é um ranking); o ganho não transporta para o VitalDB (7,89). Os resultados são retrospectivos e exploratórios, e a referência de dez pontos BIS é escala de leitura, não evidência de equivalência, aceitabilidade ou não-inferioridade. O BrainSniffer não mede consciência nem apoia decisão clínica, alarme ou dose.
-
-\textbf{Palavras-chave:} EEG frontal; rótulo BIS; rede convolucional compacta; validação agrupada; deslocamento de domínio; suavização causal; implantabilidade.
+O BrainSniffer estima a referência do Índice Bispectral (BIS) a partir de EEG frontal com uma rede convolucional 1-D compacta. Em cinco casos de teste do Figshare, o erro absoluto médio (MAE) foi de 7,03 pontos BIS ($P_K$ 0,773), contra 8,86 ($P_K$ 0,722) de um baseline espectral em Random Forest de 14 atributos na mesma partição, reproduzido em replay causal. Sob gates contra BIS=0 anômalo e sinal plano, em 15 participantes travados limpos do VitalDB, o MAE foi de 7,64 na CNN só Figshare ($P_K$ 0,597), 10,29 no Random Forest ($P_K$ 0,529) e 6,24 na CNN mista treinada com 42 participantes limpos ($P_K$ 0,689; 5,62 com EWMA span 5). A CPU levou 1,5 ms por emissão (p95). Resultados retrospectivos, sem evidência de utilidade clínica.
 \end{resumo}
 
 \section{Introdução}
 
-Na anestesia geral, é preciso saber se o paciente está suficientemente hipnotizado sem exagerar na dose, e para isso usam-se referências objetivas de profundidade. O Índice Bispectral (Bispectral Index, BIS), calculado a partir da eletroencefalografia (EEG) frontal, é a referência mais usada à beira do leito, mas é uma saída proprietária: sua regra de combinação não é publicada e não pode ser reproduzida exatamente a partir do sinal. Redes convolucionais 1-D são uma escolha usual para sinais fisiológicos de baixa dimensão \cite{kiranyaz2021,craik2019}, e modelos desse tipo já tentaram aproximar esse rótulo; eles enfrentam ainda um risco metodológico silencioso: janelas vizinhas da mesma cirurgia são quase idênticas, então uma partição aleatória entre treino e teste mede o reconhecimento de casos já vistos, não a generalização. Falta um estimador compacto e causal, avaliado com partições por caso e em mais de uma fonte: este trabalho apresenta o BrainSniffer.
+Na anestesia geral, é preciso saber se o paciente está suficientemente hipnotizado sem exagerar na dose, e para isso usam-se referências objetivas de profundidade. O Índice Bispectral (Bispectral Index, BIS), calculado a partir da eletroencefalografia (EEG) frontal, é a referência mais usada à beira do leito, mas é uma saída proprietária: sua regra de combinação não é publicada e não pode ser reproduzida exatamente a partir do sinal. Redes convolucionais 1-D são usuais para sinais fisiológicos de baixa dimensão \cite{kiranyaz2021,craik2019}, e modelos desse tipo já tentaram aproximar esse rótulo, mas enfrentam um risco metodológico silencioso: janelas vizinhas da mesma cirurgia são quase idênticas, então uma partição aleatória mede reconhecimento de casos já vistos, não generalização para cirurgias inéditas. Falta um estimador compacto e causal, avaliado com partição por caso, comparado a um baseline espectral clássico em Random Forest e testado entre duas fontes públicas: este trabalho apresenta o BrainSniffer.
 
-A pesquisa responde a três perguntas. (i) Uma rede neural convolucional unidimensional compacta (1-D CNN), sob validação agrupada, aproxima o rótulo BIS na faixa de variabilidade do próprio monitor? (ii) Esse desempenho é competitivo com o de um modelo contemporâneo várias vezes maior, sem abrir mão de uma cadeia que possa ser exportada para uso ao vivo? (iii) Ele se mantém ao trocar a fonte dos dados, do Figshare para o VitalDB, com outro equipamento, montagem e população? O objetivo geral é responder às três com métricas primárias escolhidas de antemão (o MAE por janela, ancorado na variabilidade do próprio monitor, e a probabilidade de predição $P_K$, que mede a ordenação). As demais métricas e análises são secundárias.
+A pesquisa responde a três perguntas: (i) uma 1-D CNN compacta, sob validação agrupada por caso, aproxima o rótulo BIS abaixo da régua de leitura de dez pontos e supera um baseline espectral mais simples em Random Forest de 14 atributos? (ii) esse erro é competitivo em ordem de grandeza com o de um modelo contemporâneo várias vezes maior, mantendo uma cadeia causal exportável para execução ao vivo? (iii) o desempenho dos modelos treinados no Figshare se sustenta ao trocar a fonte para uma coorte limpa do VitalDB? O objetivo geral responde às três com métricas primárias definidas de antemão: o MAE por janela e a probabilidade de predição $P_K$ (que avalia a ordenação relativa da profundidade); as demais análises são secundárias. Os objetivos específicos cobrem: (a) implementar e medir a cadeia causal (filtro, rede e suavização) em CPU; (b) estimar MAE e $P_K$ por caso no holdout Figshare frente ao Random Forest espectral; (c) comparar ordem de grandeza e causalidade com um TCN-BiLSTM publicado no corpus; (d) medir a perda ao trocar de fonte (Figshare para VitalDB) antes e depois da exposição controlada ao domínio; e (e) verificar paridade entre avaliação offline e replay causal, incluindo alinhamento temporal e gates de qualidade.
 
-Vale fixar o vocabulário: o modelo estima um rótulo de referência derivado do BIS, não o BIS como grandeza independente, pois o BIS é a saída de um monitor sobre o mesmo sinal. A contribuição é uma cadeia compacta e causal, avaliada com partições por grupo, que atinge a variabilidade do monitor no corpus de origem e fica na mesma ordem de grandeza de um modelo contemporâneo sete vezes maior, ao custo de não transportar para outra fonte; o escopo não é desenvolver um dispositivo médico.
-
-
-
-
+Vale fixar o vocabulário: o modelo estima um rótulo derivado do BIS, não uma grandeza fisiológica ou clínica independente, pois o BIS é a saída proprietária de um monitor sobre o mesmo sinal. A contribuição é uma cadeia compacta, causal e auditável sob partições por grupo, comparada a um baseline espectral clássico e protegida contra outliers de gravação, sem propor um dispositivo médico nem sistema de suporte clínico.
 
 \section{Fundamentação e trabalhos relacionados}
 
 \subsection{O índice BIS e seus limites}
 
-% Quebra de linha local (sem alterar o texto).
-\begingroup\emergencystretch=1em\relax Sob anestesia geral, o EEG frontal desacelera e ganha amplitude, com alfa frontal e ondas lentas \cite{purdon2015}. O Índice Bispectral (BIS) é uma saída proprietária do EEG frontal, em escala de 0 a 100, com a faixa intermediária como referência de hipnose \cite{johansen2000}. O cálculo combina características temporais, espectrais e bispectrais por regra não publicada; por ser fechado, não pode ser reproduzido do EEG. O BIS é só auxílio sob supervisão, não medida de consciência ou dose. Sua leitura varia com EMG, fármacos e atrasos \cite{schuller2015,hans2005,pilge2006}, e ensaios guiados tiveram resultados dependentes do comparador \cite{baware,bunaware,bagrecall}. O BIS chega suavizado e com atraso \cite{pilge2006}, e a suavização causal é prática comum no corpus \cite{sukriti2026}.
+% Quebra de linha local.
+\begingroup\emergencystretch=1em\relax Sob anestesia geral, o EEG frontal desacelera e ganha amplitude, com surgimento de ritmo alfa frontal e ondas lentas delta durante a hipnose \cite{purdon2015}. O Índice Bispectral (BIS) é uma saída proprietária computada a partir do EEG frontal, em escala de 0 a 100, tendo a faixa de 40 a 60 como referência usual de anestesia geral e valores menores associados a supressão \cite{johansen2000}: seu cálculo combina características temporais, espectrais e subparâmetros bispectrais por regra comercial não publicada, embora reimplementações abertas ajudem a esclarecer blocos algorítmicos sem equivaler ao monitor proprietário \cite{openbis}. O BIS atua apenas como auxílio sob supervisão, não medida direta de consciência ou adequação de dose: sua leitura varia com eletromiografia (EMG), agentes específicos como cetamina e atrasos de processamento \cite{schuller2015,hans2005,pilge2006}, valores nulos persistentes fora de supressão real refletem falha de sensor ou de gravação, e ensaios clínicos guiados pelo índice tiveram resultados dependentes do protocolo comparador \cite{baware,bunaware,bagrecall}. Ademais, o BIS chega suavizado e atrasado pelo filtro do monitor, razão pela qual a suavização temporal é prática comum na modelagem deste corpus \cite{sukriti2026}.
 \par\endgroup
 
 \subsection{Vazamento entre janelas e partição por grupo}
 
-Redes profundas já foram estudadas com alvos, canais, populações e equipamentos distintos para aproximar índices derivados de EEG \cite{park2020,shi2023}. O problema é que janelas vizinhas da mesma cirurgia são parecidas entre si em amplitude, espectro e nível de BIS, porque refletem o mesmo paciente no mesmo plano anestésico. Se essas janelas forem espalhadas aleatoriamente entre treino e teste, o teste contém trechos quase idênticos aos de treino: é o vazamento (\textit{leakage}), que infla o desempenho. Para evitá-lo, os dados são separados por caso ou pessoa (o grupo), ao custo de uma estimativa mais pessimista e mais realista para um caso novo \cite{sukriti2026,saeb2017}.
+Redes neurais profundas já foram exploradas com diferentes alvos, canais, populações e equipamentos para aproximar índices derivados do EEG \cite{park2020,shi2023}. Contudo, janelas adjacentes da mesma cirurgia compartilham grande semelhança de amplitude, espectro e nível de BIS, pois capturam o mesmo paciente sob plano anestésico contínuo. Quando o particionamento é aleatório por janela, trechos vizinhos aparecem no treino e no teste, e o vazamento (\textit{leakage}) infla artificialmente a acurácia estimada. Por isso a partição precisa respeitar o caso ou o participante como unidade indivisível, aceitando estimativas mais conservadoras e realistas \cite{sukriti2026,saeb2017}.
 
-\subsection{Corpora, transparência e relato de modelos}
+\subsection{Corpora, baseline espectral e relato de modelos}
 
-O conjunto ``EEG and BIS raw data'' reúne 24 casos anônimos com EEG frontal e valores BIS, publicado no repositório Figshare sob licença CC BY 4.0 \cite{ma2017}. Um estudo anterior no mesmo corpus usou características multiescala com análise discriminante linear (LDA) e sustenta a descrição do corpus, mas não é evidência de rede convolucional \cite{nsugbe2022}. Outros estudos estimaram a concentração anestésica derivada de EEG com cadeia dedicada e o índice de estado do paciente (Patient State Index, PSI) com quatro canais em 18 idosos sedados; ambos demonstram viabilidade em configurações específicas, sem comparabilidade direta com o rótulo, o canal ou a população deste trabalho \cite{park2020,shi2023}.
+O conjunto ``EEG and BIS raw data'' reúne 24 casos anônimos com EEG frontal e valores BIS gravados a cada 5 s com sensor BIS Quatro, publicado no Figshare sob licença CC BY 4.0 \cite{ma2017}; indicadores baseados em entropia amostral do EEG também foram investigados na literatura de profundidade anestésica \cite{liu2018}, e um estudo anterior no mesmo corpus usou características multiescala com análise discriminante linear (LDA), sustentando a descrição dos dados e o interesse por atributos espectrais explícitos sem constituir evidência de rede convolucional \cite{nsugbe2022}. Outros estudos estimaram concentração anestésica e índice de estado do paciente (PSI) com quatro canais em 18 idosos sedados, sem comparabilidade direta de rótulo, montagem ou população \cite{park2020,shi2023}.
 
-O VitalDB é um banco de sinais perioperatórios de milhares de cirurgias e inclui os canais de EEG frontal e de BIS usados aqui \cite{lee2022,vitaldb}. O conjunto aberto exige licença CC BY-NC-SA 4.0 e acordo de uso de dados, sem redistribuição. Escala, equipamento, montagem e população diferem do Figshare; o VitalDB informa a sensibilidade à troca de fonte, sem isolar a causa. O rótulo também difere no instrumento: BIS a cada 5 s por sensor BIS Quatro no Figshare \cite{ma2017,sukriti2026} contra BIS de 1 s de monitores BIS Vista no VitalDB \cite{vitaldb,lee2022}, com algoritmo e suavização não públicos. O DOSE-I não foi incorporado por usar escala observacional MOAA/S, não conversível em BIS \cite{dosei}.
+O VitalDB é um banco de sinais perioperatórios de cirurgias reais mantido em hospital universitário, utilizado aqui apenas pelos canais de EEG frontal e BIS sob licença CC BY-NC-SA 4.0 e acordo de uso de dados, sem redistribuição \cite{lee2022,vitaldb}. Escala numérica, equipamento, montagem de eletrodos e população diferem do Figshare, informando a sensibilidade à troca de fonte. Os rótulos também vêm de monitores e taxas distintas: BIS a cada 5 s no Figshare \cite{ma2017,sukriti2026} contra BIS a cada 1 s de monitores BIS Vista no VitalDB \cite{lee2022,vitaldb}; o corpus DOSE-I foi descartado por adotar escala clínica MOAA/S \cite{dosei}, não conversível em BIS.
 
-Uma reimplementação aberta do algoritmo do índice não torna um regressor treinado contra o BIS equivalente a um monitor \cite{openbis}. Independência entre desenvolvimento e avaliação, descrição de grupos e análise de acordo e calibração são centrais no relato de modelos \cite{tripodai,archer2021}.
+A referência de comparação neste corpus é um TCN-BiLSTM com mecanismo de atenção \cite{sukriti2026}, avaliado em validação cruzada agrupada por sujeito e com fator de suavização escolhido na validação; difere deste trabalho em protocolo e causalidade (Tabela~\ref{tab:tcn}), de modo que só se compara a ordem de grandeza do erro. Independência entre desenvolvimento e teste, reimplementação auditável e relato explícito de grupos, concordância e calibração seguem as diretrizes para modelos clínicos \cite{openbis,tripodai,archer2021}.
 
 \section{Materiais e métodos}
 
-A Tabela~\ref{tab:modelos} resume os dois checkpoints e a Figura~\ref{fig:pipeline} o fluxo retrospectivo: o ``ativo'' foi ajustado só no Figshare e testa o limite interno e a queda ao mudar de corpus; o ``misto'' viu também parte do VitalDB, de modo que seu desempenho nessa fonte não mede transporte para fonte nova.
+\textbf{Desenho do estudo.} Estudo retrospectivo e observacional de avaliação de modelos, sem intervenção clínica e sem planejamento fatorial: dois checkpoints fixos de rede convolucional e um regressor \textit{Random Forest} espectral ajustado no Figshare são avaliados, sem retreino, em dois conjuntos independentes congelados (5 casos do Figshare e 15 participantes inéditos do VitalDB em coorte travada limpa) e comparados por pareamento caso a caso. Os modelos treinados apenas no Figshare sofrem avaliação cruzada de corpus ao testar no VitalDB; para o checkpoint misto, os participantes VitalDB de teste são inéditos mas provêm da mesma fonte de desenvolvimento, caracterizando adaptação dentro da fonte e não validação externa independente \cite{tripodai}. ``Benchmark'' designa aqui esses dois conjuntos congelados.
 
-\begin{table}[H]
+A Figura~\ref{fig:pipeline} detalha o fluxo. Do pool elegível (65 casos e 145.020 janelas) saem os dois ramos de rede neural: a CNN ativa usa os 23 casos elegíveis do Figshare (13/5/5) e é ajustada nos 13 de treino (mesmas 15.894 janelas usadas para ajustar o Random Forest espectral); a CNN mista usa 60 grupos, 18 Figshare e 42 VitalDB limpos (36/12/12), e é ajustada com 14 Figshare e 22 VitalDB (73.733 janelas de treino; 34.819 em validação com MAE 5,93 e $r=0{,}735$; teste interno de 12 grupos em 30.945 janelas com MAE 6,46 e Pearson 0,615). Sem ajuste adicional, os três modelos são avaliados exatamente nos cinco casos Figshare do holdout e nos 15 participantes da coorte VitalDB travada limpa.
+
+\begin{figure}[htb]
 \centering
-\small
-\begin{tabular}{p{0.25\columnwidth}p{0.29\columnwidth}p{0.37\columnwidth}}
-\hline
-Modelo & Treinado com & Avaliado em\\
-\hline
-Modelo A -- Figshare (ativo) & Figshare & Figshare (holdout por caso) e VitalDB (avaliação cruzada de dataset)\\
-Modelo B -- misto & Figshare + parte do VitalDB & Figshare (benchmark histórico) e VitalDB (holdout histórico por participante)\\
-\hline
-\end{tabular}
-\caption{Definição conceitual dos dois checkpoints.}
-\label{tab:modelos}
-\end{table}
-
-A Figura~\ref{fig:pipeline} detalha esse fluxo. Do conjunto elegível (33 casos e 55.471 janelas, sendo 23 do Figshare e 10 do VitalDB) saem dois ramos. À esquerda, o ativo usa só os 23 casos Figshare, divididos em 13, 5 e 5 para treino, validação e teste, e é ajustado nos 13 de treino. À direita, o misto fixo usa 28 grupos (18 Figshare e 10 VitalDB), divididos em 16, 6 e 6, e é ajustado com 12 Figshare e quatro VitalDB. Os dois checkpoints chegam sem novo ajuste à caixa inferior, em que são avaliados nos mesmos cinco casos Figshare do holdout e nos 15 casos VitalDB congelados; é essa avaliação, e não a validação interna, que gera os números da Seção~\ref{sec:resultados}.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\columnwidth]{figures/pipeline.pdf}
-\caption{Fluxo retrospectivo auditável do BrainSniffer.}
+\includegraphics[width=0.80\columnwidth]{figures/pipeline.pdf}
+\caption{Fluxo retrospectivo auditável do BrainSniffer: separação por caso e participante entre treino, desenvolvimento misto e holdouts congelados.}
 \label{fig:pipeline}
 \end{figure}
 
-\subsection{Fontes, unidades de agrupamento e partições}
+\subsection{Fontes, unidades de agrupamento e limpeza da coorte VitalDB}
+\label{sec:v2methods}
 
-Cada arquivo é uma gravação inteira, tratada como um caso; de cada caso saem janelas de 5 s, unidades de treino e de métrica. O grupo é a unidade que nunca cruza partições. O corpus tem 59 arquivos: 44 no pool de desenvolvimento e 15 casos VitalDB congelados. Após os gates de qualidade, 23 casos Figshare e dez VitalDB ficaram elegíveis (33 casos, 55.471 janelas). No Figshare não há identificador de participante; no VitalDB o agrupamento usa o identificador e reúne reoperações \cite{ma2017,lee2022}.
+Cada arquivo representa um caso cirúrgico e gera janelas de 5 s; nenhuma unidade de agrupamento cruza partições. O manifesto consolidado reúne 101 arquivos: 24 casos do Figshare e 77 participantes distintos do VitalDB (62 alocados ao pool de desenvolvimento e 15 mantidos exclusivamente na coorte travada de teste). No Figshare, agrupa-se por gravação \cite{ma2017}; no VitalDB, agrupa-se por identificador de participante do banco para isolar eventuais reoperações \cite{lee2022}.
 
-O ativo usou os 23 Figshare elegíveis (13/5/5 com seed 42). O misto fixo excluiu o holdout Figshare e usou 18 grupos Figshare mais dez VitalDB (28 grupos, 49.948 janelas; ajuste com 12 Figshare e quatro VitalDB). Só o teste interno é lido como resultado; as janelas de validação não aparecem nas tabelas.
+Para ampliar a amostra mantendo integridade metodológica e eliminando gravações degeneradas (como registros com BIS=0 persistente ou eletrodo inativo), selecionaram-se dois lotes sucessivos sem sobreposição de participantes: lote 1 (120 candidatos com identificador de caso acima de 39, 107 baixados e 13 truncados na API; 10 casos piloto iniciais até o identificador 39) e lote 2 (140 novos candidatos com identificador acima de 168, todos baixados). Sob os critérios anteriores mais brandos, o lote 1 destinara 34 casos ao desenvolvimento e 17 ao holdout travado; ao aplicar os novos gates contra BIS=0 anômalo e sinal plano, 16 casos de desenvolvimento e 10 do holdout travado foram colocados em quarentena --- incluindo os casos 150 e 168, com 100\% de BIS=0 ---, preservando sete participantes limpos no holdout travado e 24 casos VitalDB limpos de desenvolvimento. No lote 2, 26 dos 140 candidatos passaram nos mesmos gates (reprovados sobretudo por lacunas $>2$ s e BIS=0 excessivo); seguindo a regra prévia 2:1 (um a cada três ao holdout), 18 entraram no desenvolvimento e 8 no holdout travado. Somando os dois lotes, o conjunto limpo atinge 42 participantes VitalDB no desenvolvimento (com 20 casos em quarentena no pool de desenvolvimento, inclusive 39, 86, 120, 123 e 131, com 100\% de BIS=0 e ruído AC de $\sim0{,}30\,\mu V$) e 15 participantes na coorte VitalDB travada limpa (29.199 janelas); no Figshare, passam 23 casos e fica 1 em quarentena (caso 24, escala incompatível 0--4095). A Figura~\ref{fig:corpus} resume a composição e a taxa de finitude frente às janelas aceitas.
 
-Os mesmos cinco Figshare (casos 3, 4, 5, 9 e 19) servem aos dois checkpoints. Para o misto, os 15 VitalDB (arquivos 1--17, sem 11 e 15, que não têm os tracks requeridos) vêm da mesma fonte do desenvolvimento e já haviam sido inspecionados: é um holdout histórico após exposição ao domínio, não validação externa confirmatória \cite{tripodai}.
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.82\columnwidth]{figures/corpus_panels.pdf}
+\caption{Composição auditável do corpus (101 casos após consolidação limpa) e relação entre amostras finitas e fração de janelas aceitas pelos gates.}
+\label{fig:corpus}
+\end{figure}
 
 \subsection{Tarefa, pré-processamento e qualidade}
 
-Cada exemplo é um trecho curto de EEG frontal em microvolts: 640 amostras, isto é, uma janela de 5 segundos amostrada a 128 Hz, com passo de 5 s na construção offline. Para cada início $t$, o alvo corresponde a $t+\mathrm{offset}$ (offset padrão 0 s), arredondado ao intervalo do BIS do caso. A Figura~\ref{fig:eeg} mostra duas janelas reais do caso 19 antes e depois do pipeline causal: um trecho limpo (pico de 38 $\mu V$, BIS 30) quase não muda (pico processado de 36 $\mu V$), enquanto um trecho com pico de 125 $\mu V$ (BIS 75) é contido para 88 $\mu V$ pelo clip, filtro e escala. O pipeline mantém a banda de 0,5--45 Hz, notch de 50 Hz de quarta ordem e a escala registrada (clip $\pm100\,\mu V$, divisor $50\,\mu V$); o filtro usa só passado e presente (estado causal por caso), com rota de fase zero apenas para análise offline \cite{ma2017,nsugbe2022}. O painel (c) mostra que, nesse caso, a potência relativa em teta cai quando o BIS sobe e a de beta e gama sobe junto, relação que o modelo explora; as lacunas brancas são quedas de eletrodo rejeitadas pelos gates.
+Cada exemplo de entrada é um trecho de EEG frontal em microvolts com 640 amostras (5 s a 128 Hz), extraído com passo de 5 s na construção offline. Para cada janela com início $t$, o alvo é o BIS em $t+\mathrm{offset}$ (offset padrão 0 s). A Figura~\ref{fig:eeg} mostra duas janelas reais do caso 19 antes e depois do pipeline causal: um trecho limpo (BIS 30) quase não sofre atenuação, ao passo que um trecho com pico de 125 $\mu V$ (BIS 75) é contido para 88 $\mu V$. O pipeline aplica passa-banda Butterworth de 0,5--45 Hz e notch em 50 Hz de quarta ordem ($Q=30$) em estado causal por caso (sem acesso a amostras futuras), clip de $\pm100\,\mu V$ e divisor de escala $50\,\mu V$ \cite{ma2017,nsugbe2022}. No espectrograma da gravação inteira (painel c), a potência relativa em teta cai quando o BIS sobe e a de beta/gama acompanha o despertar; as faixas brancas correspondem a quedas de eletrodo rejeitadas pelos gates.
 
-\begin{figure}[H]
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.95\columnwidth]{figures/eeg_windows.pdf}
-\caption{Janelas reais do caso 19 e espectrograma da gravação. (a,b) Linha de cima, trecho limpo (BIS 30); linha de baixo, trecho com pico (BIS 75). Coluna da esquerda, sinal bruto; da direita, após clip, filtro causal e escala; o pico de 125 $\mu V$ é contido para 88 $\mu V$. (c) Espectrograma causal dos 72 min, na base de tempo da referência BIS; as faixas brancas são as quedas de eletrodo.}
+\includegraphics[width=0.82\columnwidth]{figures/eeg_windows.pdf}
+\caption{Janelas reais do caso 19 e espectrograma da gravação. (a,b) Topo: trecho limpo (BIS 30); base: trecho com pico (BIS 75); esquerda: bruto; direita: após clip, filtro causal e escala. (c) Espectrograma causal dos 72 min, na base de tempo do BIS; faixas brancas são quedas de eletrodo.}
 \label{fig:eeg}
 \end{figure}
 
-Os gates exigem 90\% de EEG finito, lacuna máxima de 2 s, qualidade global 0,35, 80\% de BIS válido e 0,20 por janela (heurísticas sem calibração clínica; o Figshare 24 está em quarentena). Nos 15 VitalDB do benchmark, a construção offline interpola não finitos (podendo usar amostras futuras) e interpola o BIS para grade de 1 s sem máscara persistida: difere da rejeição do replay e limita a interpretação, mas foi mantida por fidelidade histórica.
+Os gates por caso exigem 90\% de amostras de EEG finitas, lacuna máxima de 2 s, qualidade global $\ge 0{,}35$, 80\% de BIS válido e qualidade por janela $\ge 0{,}20$. Para impedir atalhos espúrios com eletrodo inativo, o pré-processamento descarta janelas cujo desvio-padrão AC seja inferior a $0{,}5\,\mu V$ (sinal plano) e o manifesto exige desvio-padrão do BIS $\ge 2{,}0$, no máximo 10\% de BIS=0 bruto, no máximo 3\% nas janelas aceitas e pelo menos 80\% de janelas aceitas (limiares heurísticos sem calibração clínica).
 
-\subsection{Modelos e treinamento}
+\subsection{Modelos e baseline espectral em Random Forest}
 
-A CNN histórica recebe a janela de 640 amostras em um canal, é treinada com perda Smooth L1 e tem saída sigmoidal escalada para $[0,100]$. A Tabela~\ref{tab:config} explicita a arquitetura e os parâmetros registrados no protocolo, sem carregar pesos. Recursos posteriores do treinador e arquiteturas opcionais não são atribuídos retroativamente a esses pesos.
+A arquitetura neural compacta (146.817 parâmetros) recebe uma janela de $1\times 640$ amostras e emprega quatro blocos convolucionais ($1\to32\to64\to128\to128$, \textit{kernels} 7, 7, 5, 5), normalização em lote, ativação GELU, max-pooling de fator 2 nos três primeiros blocos ($640\to 80$), pooling médio global e camada densa $128\text{--}64\text{--}1$ com \textit{dropout} 0,20 e saída sigmoidal escalada para $[0,100]$ (Tabela~\ref{tab:config}). A arquitetura compacta permite replay direto em CPU, sem superioridade arquitetural presumida sobre modelos maiores \cite{park2020,shi2023}.
 
-\begin{table}[H]
+\begin{table}[htb]
 \centering
+\caption{Configuração dos modelos convolucionais (ativo e misto) e do baseline espectral em Random Forest.}
+\label{tab:config}
 \footnotesize
-\begin{tabular}{p{0.28\columnwidth}p{0.63\columnwidth}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\columnwidth}>{\raggedright\arraybackslash}p{0.68\columnwidth}}
 \hline
-Item & Configuração registrada\\
+Componente & Configuração auditada no protocolo\\
 \hline
-Convolucionais & Canais 1$\to$32$\to$64$\to$128$\to$128; \textit{kernel} 7, 7, 5, 5; \textit{padding} 3, 3, 2, 2; \textit{stride} 1; normalização em lote + GELU\\
-\textit{Pooling} e cabeça & max-pooling de fator 2 nos 3 primeiros blocos; pooling médio global; camada densa 128--64--1, GELU, \textit{dropout} 0,20\\
-Treino (ambos) & 10 \textit{epochs}, \textit{batch} 128, \textit{lr} $10^{-3}$, \textit{wd} $10^{-4}$, \textit{seed} 42; validação/teste: 20\% dos grupos em cada partição\\
-Amostragem & Misto: balanceada por grupo/fonte; ativo: não registrada\\
-Amplitude e \textit{notch} & \textit{Clip} $\pm100\,\mu V$, divisor de escala $50\,\mu V$, saída em $[-5,5]$; \textit{notch} 50 Hz, Q=30\\
+CNN 1-D (0,15M) & Blocos $1\to32\to64\to128\to128$; \textit{kernels} 7, 7, 5, 5; \textit{padding} 3, 3, 2, 2; BN + GELU; MaxPool(2) nos 3 primeiros ($640\to 80$); média global + densa 128--64--1 (\textit{dropout} 0,20); saída $100\,\sigma(z)$\\
+Treino das CNNs & 10 \textit{epochs}, \textit{batch} 128, perda Smooth L1, \textit{lr} $10^{-3}$, \textit{wd} $10^{-4}$, semente 42; partição por grupo (20\% val./teste); misto balanceado por grupo/fonte (ativo sem registro histórico da política de amostragem \cite{tripodai})\\
+Sinal e qualidade & Passa-banda causal 0,5--45 Hz (4ª ordem), notch 50 Hz ($Q=30$), clip $\pm 100\,\mu\mathrm{V}$, divisor $50\,\mu\mathrm{V}$, qualidade/janela $\ge 0{,}20$, AC $\ge 0{,}5\,\mu\mathrm{V}$\\
+Random Forest & 100 árvores, profundidade máxima 12, mínimo 2 amostras por folha, semente 42; 14 atributos Welch nas mesmas 15.894 janelas de treino do ativo; redução sequencial determinística das árvores\\
 \hline
 \end{tabular}
-\caption{Configuração histórica dos checkpoints.}
-\label{tab:config}
 \end{table}
 
-A arquitetura compacta permite replay em CPU, sem superioridade presumida sobre alternativas \cite{park2020,shi2023}.
+Como controle simples e interpretável inspirado no uso de atributos espectrais neste corpus \cite{nsugbe2022,craik2019,liu2018}, implementa-se um \textbf{Random Forest} regressor sobre \textbf{14 atributos clássicos} extraídos por Welch em cada janela de 5 s: potências absoluta e relativa das bandas delta (0,5--4 Hz), teta (4--8 Hz), alfa (8--13 Hz), beta (13--30 Hz) e gama (30--45 Hz), frequência de borda espectral em 90\% (SEF90), entropia espectral, valor eficaz (RMS) e \textit{line length}. Não se trata de reprodução do classificador LDA publicado em \cite{nsugbe2022}, mas de um baseline contínuo próprio ajustado exatamente nas mesmas 15.894 janelas de treino do checkpoint ativo e avaliado sem retreino nos mesmos 5 casos do Figshare e nos 15 participantes limpos do VitalDB. Se poucas métricas espectrais já alcançam erro equivalente, a complexidade adicional da CNN precisa ser justificada pelos dados.
 
-\subsection{Métricas, incerteza e análises exploratórias}
-
-O desfecho primário é o MAE agregado por janela (casos longos pesam mais) e o de ordenação é a probabilidade de predição $P_K$ de Smith, Dutton e Smith \cite{smith1996}, detalhada na Seção~\ref{sec:pk}; as demais métricas são secundárias, sem correção para multiplicidade. Foram calculados RMSE, viés, Pearson e CCC de Lin para o rótulo contínuo, além de acurácia e macro-F1 em quatro faixas ($[0,40)$, $[40,60)$, $[60,80)$, $[80,100]$), lidas com rótulos curtos só para comunicação, sem validar limiar clínico \cite{tripodai}. Pearson mede associação, não acordo; a concordância usa inclinação de calibração, limites de concordância, ICC(2,1) e fração de $|erro|\leq10$, tudo exploratório. O $P_K$ e o Pearson agregados empilham todas as janelas (pares entre casos distintos entram na conta); por isso a Seção~\ref{sec:resultados} traz também mediana e amplitude por caso. A incerteza usa bootstrap de casos inteiros ($B=1.000$, seed 42, percentis 2,5/97,5), reamostrando o caso como unidade; com cinco casos Figshare, é exploratória (1.000 réplicas não equivalem a 1.000 casos) \cite{field2007,archer2021}.
-
-Como referência externa, estudos que comparam montagens e interfaces do próprio BIS em neurocirurgia usam diferenças de até 10 unidades entre medições como critério de concordância \cite{dahaba2010,shiraishi2004,harada2021}. Esses estudos não definem uma variabilidade geral do monitor; a régua de 10 pontos é adotada aqui apenas como escala de leitura, não como limiar clínico nem critério de aprovação.
-
-A comparação VitalDB também foi calculada por caso, pareando as janelas de cada caso. Uma análise de sensibilidade reaplicou o checkpoint ativo aos mesmos cinco casos Figshare, sem retreino, em uma grade de offset de $-20$ a $+20$ s; como a grade foi examinada após o treinamento, ela formula hipótese sobre alinhamento e não escolhe o atraso do rótulo \cite{pilge2006}.
-
-\subsection{Origem dos números, replay e suavização causal}
+\subsection{Métricas, replay causal e suavização}
 \label{sec:replay}
 
-Todos os números das Tabelas~\ref{tab:benchmarks} e~\ref{tab:ewma} vêm da avaliação offline: janelas de 5 s sem sobreposição, construídas sobre a gravação inteira com o mesmo filtro causal de estado por caso, e inferência em lote. Replay é percorrer uma gravação existente em blocos (buffer de 5 s, atualização a cada 1 s), sem EEG físico, e é o modo de execução ao vivo da cadeia; por isso importa saber se o offline o representa. Para verificar, o checkpoint ativo foi reexecutado em replay nos cinco casos do holdout Figshare, sem retreino, com passo de 5 s para que as janelas coincidissem com as offline (5.523 pares). As predições coincidiram com as offline com diferença máxima de $1{,}5\times10^{-5}$ ponto BIS, e o MAE (7,03), o Pearson (0,784) e o $P_K$ (0,773) ficaram iguais nas casas reportadas. Os números do Figshare são, portanto, os da cadeia em replay. O passo de 1 s do uso ao vivo não foi comparado com a referência, pois o BIS do Figshare tem intervalo de 5 s. O VitalDB não passou por essa verificação: a construção offline interpola amostras não finitas e o replay rejeita a janela, de modo que seus números são offline e a diferença não foi medida.
+Os desfechos primários são o MAE agregado por janela e a probabilidade de predição $P_K$ de Smith, Dutton e Smith \cite{smith1996} (Seção~\ref{sec:pk}). Reportam-se como métricas secundárias RMSE, viés, Pearson $r$, CCC de Lin, acurácia e macro-F1 em quatro faixas discretas do BIS ($[0,40)$, $[40,60)$, $[60,80)$, $[80,100]$), usadas apenas para comunicação \cite{tripodai}, além de calibração (inclinação, ICC(2,1), limites de concordância de Bland--Altman e fração de $|erro|\le 10$) e bootstrap agrupado por caso ($B=1.000$, semente 42, percentis 2,5/97,5; com cinco casos Figshare, a leitura intervalar é estritamente exploratória) \cite{field2007,archer2021}. Como régua descritiva de comunicação, adota-se o critério de 10 pontos BIS empregado em estudos de concordância entre montagens do monitor \cite{dahaba2010,shiraishi2004,harada2021}, sem significado de critério clínico ou aprovação regulatória.
 
-Para visualizar o comportamento temporal, fixou-se antes da inferência o caso 19 do holdout (4.355 s), com a configuração do checkpoint ativo em CPU, sem treino. A curva é a inferência offline sobre as janelas aceitas, posicionada no instante do alvo (início da janela); a estimativa só fica disponível 5 s depois, e a figura não representa disponibilidade sem atraso.
+Para demonstrar que a avaliação offline representa a execução causal ao vivo, os checkpoints foram reexecutados em modo \textit{replay fail-closed} (blocos de 5 s com estado causal contínuo por caso; qualquer bloco contendo amostra não finita é descartado e reinicia o estimador). Nos 5 casos do Figshare (passo de 5 s coincidente com o BIS de 5 s, 5.523 pares), o replay reproduziu as predições offline com diferença absoluta máxima de $1{,}5\times 10^{-5}$ ponto BIS e métricas idênticas; nos 15 casos limpos do VitalDB (29.185 de 29.199 janelas offline, cobertura de 99,95\%), o MAE em replay igualou o offline até a segunda casa decimal (7,64 no ativo e 6,24 no misto), com diferença pontual máxima de 5,4 e 2,3 pontos BIS somente logo após reinício do filtro em lacunas curtas ($<2$ s).
 
-Como o alvo é uma saída já suavizada pelo monitor, o pipeline também permite uma média móvel exponencial causal por caso (EWMA), aplicada às predições congeladas, sem retreino: $s_t = \alpha y_t + (1-\alpha)s_{t-1}$, com $\alpha = 2/(\mathrm{span}+1)$ e reinício por caso; o \textit{span} é medido em janelas de 5 s. Usar apenas amostras passadas mantém o caminho compatível com o replay; a varredura de spans é retrospectiva e exploratória, e segue a prática de suavização temporal de trabalhos contemporâneos \cite{sukriti2026} e o atraso documentado do próprio índice \cite{pilge2006}.
+\textbf{Alinhamento temporal.} Para uma janela que cobre o intervalo $[t,t+5\,\mathrm{s})$, a entrada é o EEG filtrado com amostras até $t+5$ s, o alvo corresponde ao BIS registrado em $t$ (offset padrão 0 s) e a estimativa só pode ser emitida em $t+5$ s, ao final da janela: portanto, no instante da emissão, a referência já possui 5 s de idade, somados ao atraso intrínseco do monitor \cite{pilge2006}. O EWMA causal pós-hoc por caso ($s_t=\alpha y_t+(1-\alpha)s_{t-1}$, com $\alpha=2/(\mathrm{span}+1)$ sobre predições congeladas, sem retreino) acrescenta ainda a idade média das amostras, $5(\mathrm{span}-1)/2$ s (10 s no span 5; 22,5 s no span 10), compatível com o fluxo em tempo real e alinhado à prática do corpus \cite{sukriti2026}.
 
 \section{Resultados}
 \label{sec:resultados}
 
-\subsection{MAE: o erro fica abaixo da escala de leitura no corpus de origem}
+\subsection{MAE: a CNN supera o Random Forest no Figshare e degrada entre fontes}
 \label{sec:mae}
 
-O desfecho primário é o MAE agregado por janela. No holdout Figshare do checkpoint ativo, cinco casos e 5.523 janelas produziram MAE 7,03 (RMSE 11,08; Pearson 0,784; acurácia 0,585 e macro-F1 0,548 nas quatro faixas). Com cinco casos, a leitura é exploratória. A Tabela~\ref{tab:benchmarks} estende o resultado aos dois benchmarks e aos dois checkpoints.
+No holdout Figshare comum (5 casos, 5.523 janelas, Tabela~\ref{tab:figshare-baseline}), a CNN ativa obteve MAE 7,03 contra 8,86 do baseline espectral em Random Forest na mesma partição (RMSE 11,08 contra 13,23; Pearson 0,784 contra 0,667; acurácia em quatro faixas 0,585 contra 0,540; macro-F1 0,548 contra 0,480). No bootstrap pareado por caso, a vantagem da CNN sobre o Random Forest é de $\Delta\mathrm{MAE}=-1{,}84$ (IC 95\% $-2{,}37$ a $-0{,}66$; $\Delta\mathrm{RMSE}=-2{,}15$, IC $-3{,}09$ a $-0{,}90$), excluindo zero em cinco casos de leitura exploratória. A CNN mista obteve MAE 6,88 (RMSE 10,38; Pearson 0,839), sem diferença sustentada de MAE frente à ativa no Figshare ($\Delta\mathrm{MAE}=+0{,}15$, IC $-0{,}44$ a $+0{,}44$), mas com associação linear superior ($\Delta r=-0{,}056$, IC $-0{,}082$ a $-0{,}020$). A Figura~\ref{fig:trajectory} mostra a trajetória do caso 19 (850 janelas aceitas): a CNN ativa acompanha indução e recuperação (Pearson intra-caso 0,910), mas mantém viés positivo no patamar cirúrgico (MAE 8,72; viés $+4{,}79$).
 
-A Figura~\ref{fig:trajectory} mostra a gravação inteira do caso 19, usado como ilustração. No painel superior, a linha contínua é o BIS de referência, a tracejada é a predição bruta do checkpoint ativo e a pontilhada é a mesma predição suavizada por EWMA de span 10; o painel inferior traz o erro (predição menos referência) da predição bruta, janela a janela. A referência cai de cerca de 98 para perto de 40 nos primeiros 10 minutos, o que corresponde à indução. A CNN acompanha essa queda, mas a subestima em até cerca de 25 pontos nos primeiros 5 minutos. Entre os minutos 20 e 58, a predição fica entre 40 e 50 enquanto a referência oscila entre 25 e 40, e isso produz o erro positivo persistente do painel inferior, de 5 a 25 pontos. No despertar, a partir do minuto 60, as duas curvas voltam a se aproximar e o erro oscila em torno de zero. A suavização remove a oscilação janela a janela, mas não corrige o viés do patamar intermediário. Nas 850 janelas aceitas, MAE 8,72, viés $+4{,}79$ e Pearson intra-caso 0,910: associação alta não elimina erro sistemático, e o caso é exemplo ilustrativo, não evidência de generalização.
-
-\begin{figure}[H]
+\begin{table}[htb]
 \centering
-\includegraphics[width=0.95\columnwidth]{figures/bis_trajectory.pdf}
-\caption{Trajetória offline do caso 19 (checkpoint ativo, gravação completa). Topo: BIS de referência (contínua), predição bruta (tracejada) e predição com EWMA de span 10 (pontilhada). Base: erro da predição bruta por janela, em pontos BIS; valores positivos indicam superestimação.}
+\caption{Holdout Figshare comum (5 casos, 5.523 janelas; MAE e RMSE em pontos BIS).}
+\label{tab:figshare-baseline}
+\footnotesize
+\begin{tabular}{lrrrrrr}
+\hline
+Modelo & MAE & RMSE & Pearson & $P_K$ & Acurácia & Macro-F1\\
+\hline
+CNN ativa (Figshare) & 7,03 & 11,08 & 0,784 & 0,773 & 0,585 & 0,548\\
+CNN mista (Figshare+VitalDB) & 6,88 & 10,38 & 0,839 & 0,775 & 0,588 & 0,595\\
+RF espectral (Figshare) & 8,86 & 13,23 & 0,667 & 0,722 & 0,540 & 0,480\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=0.80\columnwidth]{figures/bis_trajectory.pdf}
+\caption{Trajetória offline do caso 19 (CNN ativa). Topo: BIS de referência (contínua), predição bruta (tracejada) e EWMA span 10 (pontilhada). Base: erro bruto por janela (pontos BIS).}
 \label{fig:trajectory}
 \end{figure}
 
-\begin{table}[H]
+A Tabela~\ref{tab:benchmarks} estende a comparação completa para a coorte VitalDB travada limpa (15 participantes inéditos, 29.199 janelas). Ao trocar de fonte sem adaptação, tanto a CNN ativa quanto o Random Forest sofrem degradação expressiva: o Random Forest ultrapassa a régua de 10 pontos (MAE 10,29; RMSE 14,33; Pearson 0,314), confirmando que o colapso entre fontes não é exclusivo da rede neural, enquanto a CNN ativa permanece em MAE 7,64 (RMSE 11,14; Pearson 0,560; $\Delta\mathrm{MAE}$ frente ao RF $-2{,}65$, IC $-3{,}14$ a $-2{,}15$). Já a CNN mista, após exposição a 42 participantes limpos do VitalDB, reduz o MAE para 6,24 (IC 5,82--6,74; RMSE 9,46; Pearson 0,696), com ganho agregado consistente sobre a CNN ativa ($\Delta\mathrm{MAE}=+1{,}40$, IC $0{,}80$--$2{,}03$). Na análise pareada caso a caso (Figura~\ref{fig:comparison}), a CNN mista melhora 12 dos 15 participantes ($\Delta\mathrm{MAE}$ médio por caso $+1{,}46$; mediana $+1{,}72$; $p_{\mathrm{sinal}}=0{,}0352$; $p_{\mathrm{Wilcoxon}}=0{,}0015$), com pequenas pioras apenas nos casos 88 ($-0{,}49$), 104 ($-0{,}36$) e 293 ($-0{,}05$). Esse ganho mede adaptação controlada à fonte VitalDB, não generalização a terceiras fontes.
+
+\begin{table}[htb]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{1pt}
-\begin{tabular}{llrrr}
+\caption{Comparação retrospectiva nos dois benchmarks congelados (5 casos no Figshare e 15 na coorte VitalDB travada limpa); MAE em pontos BIS; IC 95\% por bootstrap agrupado por caso ($B=1.000$, semente 42). Ativo e Random Forest treinados só no Figshare; misto treinado em 18 Figshare e 42 VitalDB limpos.}
+\label{tab:benchmarks}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{ll@{\hspace{5pt}}r@{\hspace{7pt}}r@{\hspace{7pt}}r}
 \hline
-Benchmark & Modelo (fontes vistas) & MAE (IC 95\%) & Pearson (IC 95\%) & $P_K$ (IC 95\%)\\
+Benchmark & Modelo & MAE (IC 95\%) & Pearson (IC 95\%) & $P_K$ (IC 95\%)\\
 \hline
-Figshare & ativo (Figshare) & 7,03 (6,38--8,24) & 0,784 (0,703--0,881) & 0,773 (0,679--0,828)\\
-Figshare & misto (Figshare+VitalDB) & 6,69 (5,65--8,53) & 0,818 (0,751--0,890) & 0,774 (0,676--0,835)\\
-VitalDB & ativo (Figshare) & 12,43 (11,05--14,45) & 0,024 ($-0{,}126$--0,193) & 0,515 (0,434--0,581)\\
-VitalDB & misto (Figshare+VitalDB) & 8,60 (7,57--9,95) & 0,688 (0,606--0,752) & 0,672 (0,591--0,737)\\
+Figshare & CNN ativa & 7,03 (6,38--8,24) & 0,784 (0,703--0,881) & 0,773 (0,679--0,828)\\
+Figshare & CNN mista & 6,88 (6,10--8,42) & 0,839 (0,771--0,905) & 0,775 (0,671--0,839)\\
+Figshare & RF espectral & 8,86 (8,14--9,49) & 0,667 (0,573--0,767) & 0,722 (0,651--0,795)\\
+VitalDB & CNN ativa & 7,64 (6,85--8,49) & 0,560 (0,419--0,676) & 0,597 (0,554--0,646)\\
+VitalDB & CNN mista & 6,24 (5,82--6,74) & 0,696 (0,597--0,767) & 0,689 (0,633--0,732)\\
+VitalDB & RF espectral & 10,29 (9,50--11,09) & 0,314 (0,175--0,449) & 0,529 (0,492--0,579)\\
 \hline
 \end{tabular}
-\caption{Comparação retrospectiva nos benchmarks históricos; 5 casos no \mbox{benchmark} Figshare e 15 no VitalDB; MAE em pontos BIS; IC 95\% por bootstrap agrupado por caso.}
-\label{tab:benchmarks}
 \end{table}
 
-Três dos quatro MAE dos checkpoints (Tabela~\ref{tab:benchmarks}) ficam abaixo de 10 pontos, a escala de leitura adotada \cite{harada2021}, que dá escala ao número sem funcionar como critério de aprovação. Só o ativo no VitalDB (12,43) a ultrapassa. O misto reduz o MAE nos dois benchmarks (6,69 e 8,60), mas no Figshare a diferença frente ao ativo não é sustentada ($\Delta$MAE pareado $0{,}34$, IC $-0{,}28$--$0{,}81$), e o ganho no VitalDB vem de um candidato que já viu essa fonte: é adaptação após exposição ao domínio, não transporte para fonte nova.
-
-A fronteira está no transporte. O checkpoint que fica em 7,03 no Figshare vai a 12,43 no VitalDB, com troca de equipamento, montagem e população que o experimento não separa. A Figura~\ref{fig:comparison} detalha essa comparação. Os painéis (a) e (b) repetem o MAE e o Pearson agregados da Tabela~\ref{tab:benchmarks} e acrescentam o efeito do EWMA de span 10 (símbolos semipreenchidos): no Figshare os dois checkpoints ficam próximos, e no VitalDB o círculo do ativo fica longe do quadrado do misto, em MAE (12,43 contra 8,60) e sobretudo em Pearson (0,024 contra 0,688). O painel (c) ordena os 15 casos VitalDB pelo MAE do ativo (círculos) e liga cada um ao MAE do misto (quadrados): quanto mais longo o segmento, maior o ganho. Os maiores ganhos estão nos casos em que o ativo erra de 18 a 21 pontos (casos 3, 9, 14, 13 e 8). Com isso, o misto melhora 14 dos 15 casos VitalDB ($\Delta$MAE $+3{,}83$, IC $2{,}95$--$4{,}94$), com piora de cerca de 0,67 ponto no caso 16. A leitura pareada evita que cirurgias longas dominem e revela heterogeneidade: 14 acertos contra 1 piora convivem com margens pequenas.
-
-\begin{figure}[H]
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.95\columnwidth]{figures/comparison.pdf}
-\caption{Comparação entre ativo (círculos) e misto fixo (quadrados). (a) MAE agregado por janela, em pontos BIS, no Figshare e no VitalDB, bruto e com EWMA de span 10 (símbolos semipreenchidos). (b) Pearson agregado nas mesmas condições. (c) MAE por caso nos 15 casos VitalDB; cada linha liga o ativo ao misto do mesmo caso, e o quadrado à esquerda do círculo indica menor MAE do misto.}
+\includegraphics[width=0.84\columnwidth]{figures/comparison.pdf}
+\caption{Comparação entre CNN ativa (círculos) e mista (quadrados). (a) MAE agregado e (b) Pearson agregado no Figshare e no VitalDB (bruto e EWMA span 10, semipreenchidos). (c) MAE pareado nos 15 casos VitalDB limpos.}
 \label{fig:comparison}
 \end{figure}
 
-\subsection{$P_K$: a ordenação das estimativas}
+\subsection{$P_K$: ordenação e colapso do baseline espectral no VitalDB}
 \label{sec:pk}
 
-A probabilidade de predição $P_K$ \cite{smith1996} responde a uma pergunta que o MAE não responde: sorteados dois momentos com BIS distintos, qual a chance de o indicador ordená-los como a referência? Vale 1 na ordem perfeita e 0,5 no acaso, e ignora erro de escala. No Figshare, o ativo obtém 0,773 (0,679--0,828) e o misto 0,774 (0,676--0,835): o misto reduz o MAE sem mudar a ordenação, e as diferenças são pequenas frente aos intervalos. No VitalDB, o ativo cai para 0,515 (0,434--0,581), indistinguível do acaso, e o misto fica em 0,672 (0,591--0,737). Por caso, as medianas são 0,48 e 0,67 no VitalDB e 0,80 e 0,81 no Figshare.
+A probabilidade de predição $P_K$ \cite{smith1996} mede a probabilidade de dois instantes com BIS distintos serem ordenados corretamente pelo estimador (1 = ordem perfeita; 0,5 = acaso), ignorando desvios aditivos ou multiplicativos de escala. No Figshare (Figura~\ref{fig:pk}), a CNN ativa (0,773) e a CNN mista (0,775) ordenam de modo equivalente e superam o Random Forest espectral (0,722; $\Delta P_K=+0{,}051$, IC 95\% $0{,}012$--$0{,}081$; medianas por caso de 0,800, 0,799 e 0,769).
 
-A Figura~\ref{fig:pk} mostra esses valores. Cada linha é um benchmark, bruto ou com EWMA de span 10, e traz o $P_K$ do ativo (círculo) e do misto (quadrado); as barras são o IC 95\% por bootstrap de casos, calculado só para o bruto, e a linha pontilhada vertical marca o acaso (0,5). No Figshare as barras do ativo e do misto se sobrepõem quase por inteiro. No VitalDB a barra do ativo cruza a linha do acaso, enquanto a do misto fica à direita dela. O EWMA muda pouco a ordenação: no Figshare o $P_K$ vai de 0,773 a 0,798 (ativo) e de 0,774 a 0,791 (misto); no VitalDB, de 0,515 a 0,511 (ativo, ainda no acaso) e de 0,672 a 0,703 (misto).
+No VitalDB, a métrica ordinal expõe o limite da transferência sem exposição à fonte: o Random Forest espectral cai para $P_K$ 0,529 (IC 95\% 0,492--0,579, contendo o acaso de 0,5; mediana por caso 0,539), e a CNN ativa cai para 0,597 (IC 0,554--0,646; mediana 0,608), ao passo que a CNN mista recupera ordenação com $P_K$ 0,689 (IC 0,633--0,732; mediana 0,680; $\Delta P_K$ mista vs. ativa $+0{,}092$, IC $0{,}037$--$0{,}139$).
 
-\begin{figure}[tbp]
+\begin{figure}[htb]
 \centering
-\includegraphics[width=0.90\columnwidth]{figures/pk_prediction.pdf}
-\caption{Probabilidade de predição $P_K$ do ativo (círculos) e do misto fixo (quadrados), por benchmark, bruto e com EWMA de span 10 (símbolos semipreenchidos). As barras são o IC 95\% por bootstrap de casos (só no bruto); a linha pontilhada é o acaso ($P_K=0{,}5$).}
+\includegraphics[width=0.76\columnwidth]{figures/pk_prediction.pdf}
+\caption{Probabilidade de predição $P_K$ nos dois benchmarks (bruto com IC 95\% por caso e EWMA span 10).}
 \label{fig:pk}
 \end{figure}
 
-A leitura ordinal separa dois diagnósticos que o MAE sozinho confunde. No VitalDB o que se perde é a capacidade de ordenar, não a escala: o ativo erra 12,43 pontos sem ordenar melhor que o acaso. A recuperação parcial do misto (0,672) acompanha a exposição ao domínio, coerente com a leitura da Seção~\ref{sec:mae}. A calibração e a incerteza detalhada ficam na Seção~\ref{sec:secundarias}.
-
-\subsection{Implantabilidade: o custo da cadeia causal}
+\subsection{Implantabilidade: EWMA causal e comparação com a literatura}
 \label{sec:implantabilidade}
 
-O melhor resultado publicado neste corpus vem de um TCN-BiLSTM com atenção de 1,07M de parâmetros, que sob GroupKFold por sujeito reporta 7,12 $\pm$ 0,42 brutos e 6,03 $\pm$ 0,38 após suavização, com CCC 0,819 \cite{sukriti2026}; a entropia amostral reportou 5,22 \cite{liu2018}. Este trabalho usa 0,15M de parâmetros e dez épocas de treino, e fica em 6,69--7,03 brutos, abaixo do bruto daquele modelo.
+O melhor resultado publicado no corpus Figshare provém de um TCN-BiLSTM com atenção de 1,07M parâmetros que, sob GroupKFold por sujeito, reporta MAE 7,12 $\pm$ 0,42 brutos e 6,03 $\pm$ 0,38 após suavização EWMA \cite{sukriti2026}. Com 0,15M parâmetros (cerca de sete vezes menos) e cadeia estritamente causal na emissão, as CNNs deste estudo obtêm 6,88--7,03 brutos no Figshare (na mesma faixa do bruto publicado) e ficam bem abaixo do Random Forest (8,86). No TCN-BiLSTM, o $\alpha$ escolhido na validação recai sobretudo em 0,05 ou 0,10 --- idade média das amostras entre 45 e 95 s --- enquanto toda a varredura causal desta cadeia opera à esquerda dessa janela (Figura~\ref{fig:ewma_tradeoff}).
 
-A comparação fica informativa quando se olha o que cada lado gastou para chegar lá. O TCN-BiLSTM escolhe o $\alpha$ do EWMA por MAE de validação, e no protocolo por sujeito ele recai com mais frequência em 0,05 ou 0,10: nesta convenção de \textit{span}, 19 a 39, ou seja de 45 a 95 s de idade média das amostras. O misto desta cadeia alcança o mesmo erro com 10 s, no span 5 (6,11; IC 95\% 4,84--7,96), e com 22,5 s, no span 10 (5,84; IC 95\% 4,56--7,62). O $\alpha = 0{,}35$, que casaria com o span 5 daqui, fica restrito às curvas de sensibilidade dos splits aleatórios.
-
-A Figura~\ref{fig:ewma_tradeoff} posiciona a varredura contra esse referencial. O eixo vertical é o MAE no Figshare e o horizontal é a idade média das amostras, isto é, o atraso que a suavização introduz; cada ponto é um span, rotulado pelo seu valor. As duas curvas descem à medida que o atraso cresce: o ativo vai de 7,03 (bruto) a 5,91 (span 15) e o misto, de 6,69 a 5,67. A linha tracejada e a faixa cinza horizontais são o 6,03 $\pm$ 0,38 do TCN-BiLSTM, e o anel marca o span 5 do misto, a 10 s. Toda a varredura cabe à esquerda da faixa vertical em que ele opera. O span 10 não é a comparação principal porque dobra o atraso do span 5, de 10 s para 22,5 s, e o ganho além do span 5 é em parte emprestado da própria suavização.
-
-\begin{table}[H]
+\begin{figure}[htb]
 \centering
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llrrrr}
-\hline
-Benchmark & Braço & Bruto & Span 5 & Span 10 & Span 15\\
-\hline
-Figshare & ativo & 7,03 & 6,38 & 6,10 & 5,91\\
-Figshare & misto & 6,69 & 6,11 & 5,84 & 5,67\\
-VitalDB & ativo & 12,43 & 12,11 & 12,06 & 12,06\\
-VitalDB & misto & 8,60 & 7,95 & 7,89 & 7,93\\
-\hline
-\end{tabular}
-\caption{Efeito do EWMA causal por caso; MAE em pontos BIS; predições congeladas, sem retreino.}
-\label{tab:ewma}
-\end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.88\columnwidth]{figures/ewma_tradeoff.pdf}
-\caption{Compromisso entre atraso e erro no Figshare. Cada ponto é um span do EWMA causal, posicionado pela idade média das amostras e rotulado pelo span; a faixa cinza é o intervalo de erro que o TCN-BiLSTM reporta ($\pm 0{,}38$) e a linha tracejada, o ponto estimado dele. A região clara à direita é a faixa de atraso em que ele opera sob avaliação por sujeito ($\alpha$ de 0,05 a 0,10, isto é, de 45 a 95 s), e o anel marca o span 5 desta cadeia, com 10 s.}
+\includegraphics[width=0.80\columnwidth]{figures/ewma_tradeoff.pdf}
+\caption{Compromisso entre idade média das amostras e MAE no Figshare para CNN ativa, CNN mista e Random Forest espectral, nos spans 1 a 15. A faixa cinza e a região clara indicam erro ($\pm 0{,}38$) e atraso (45--95 s) do TCN-BiLSTM \cite{sukriti2026}; o anel marca o span 5 da CNN mista (10 s).}
 \label{fig:ewma_tradeoff}
 \end{figure}
 
-A comparação é de ordem de grandeza, não de ranking: os protocolos diferem em normalização, seleção da suavização, agregação e medida de acordo. O que ela sustenta é o custo da cadeia: a suavização é uma recursão de uma linha ($s_t = \alpha y_t + (1-\alpha)s_{t-1}$) sobre predições congeladas, o filtro mantém estado causal por caso e o replay roda em CPU. Nenhum passo exige retreino, GPU ou acesso ao futuro, o que torna a cadeia candidata a uso ao vivo; já o modelo contemporâneo, com BiLSTM bidirecional e filtro de fase zero, não é estritamente causal \cite{sukriti2026}.
+A Tabela~\ref{tab:ewma} detalha o efeito do EWMA causal nos três modelos e nos dois benchmarks. No Figshare, a CNN mista cai de 6,88 para 6,29 no span 5 (10 s; IC 95\% 5,41--7,85, contendo 6,03) e 6,01 no span 10 (22,5 s; IC 5,04--7,60), enquanto o Random Forest vai de 8,86 para 7,86 e 7,56 ($P_K$ 0,766). No VitalDB, a CNN mista atinge MAE 5,62 no span 5 (IC 5,20--6,11; $P_K$ 0,728) e 5,54 no span 10 (IC 5,12--6,04; $P_K$ 0,735), contra 7,19/7,11 da CNN ativa ($P_K$ 0,612) e 9,18/9,00 do Random Forest --- cujo $P_K$ permanece estagnado em 0,524, confirmando que a suavização atenua ruído sem criar poder discriminativo ausente. Como os protocolos diferem (Tabela~\ref{tab:tcn}) e o span 5 foi selecionado pós-hoc, a comparação com \cite{sukriti2026} é apenas de ordem de grandeza.
 
-A Tabela~\ref{tab:ewma} mostra que o ganho é maior onde há ordenação para preservar: no Figshare o misto vai de 6,69 a 5,84; no VitalDB ativo o erro quase não muda (12,43 para 12,06) e o $P_K$ segue no acaso (0,515 para 0,511), o que reforça que ali o problema é de ordenação, não de ruído. Parte do ganho é esperada, pois o alvo é autocorrelacionado; a varredura é retrospectiva e exploratória.
+\begin{table}[htb]
+\centering
+\caption{Efeito do EWMA causal por caso (MAE em pontos BIS; predições congeladas, sem retreino).}
+\label{tab:ewma}
+\footnotesize
+\begin{tabular}{llrrrr}
+\hline
+Benchmark & Modelo & Bruto & Span 5 (10 s) & Span 10 (22,5 s) & Span 15 (35 s)\\
+\hline
+Figshare & CNN ativa & 7,03 & 6,38 & 6,10 & 5,91\\
+Figshare & CNN mista & 6,88 & 6,29 & 6,01 & 5,84\\
+Figshare & RF espectral & 8,86 & 7,86 & 7,56 & 7,38\\
+VitalDB & CNN ativa & 7,64 & 7,19 & 7,11 & 7,11\\
+VitalDB & CNN mista & 6,24 & 5,62 & 5,54 & 5,57\\
+VitalDB & RF espectral & 10,29 & 9,18 & 9,00 & 8,95\\
+\hline
+\end{tabular}
+\end{table}
 
-\subsection{Análises exploratórias}
+\begin{table}[htb]
+\centering
+\caption{Diferenças de protocolo e causalidade entre o modelo da literatura e este trabalho.}
+\label{tab:tcn}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.21\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.34\columnwidth}}
+\hline
+Aspecto & TCN-BiLSTM \cite{sukriti2026} & Este trabalho\\
+\hline
+Validação & GroupKFold por sujeito & Holdout fixo de 5 casos; ICs por bootstrap de casos\\
+Causalidade & BiLSTM bidirecional e filtro de fase zero (não causal) & Filtro causal; CNN usa a janela disponível na emissão\\
+Suavização & $\alpha$ escolhido por MAE de validação & Span avaliado pós-hoc (sem retreino)\\
+Atraso EWMA & 45--95 s & 10 s (span 5)\\
+Parâmetros & 1,07M & 0,15M (CNN) / 100 árvores (RF)\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{MVP: requisitos e tempo de processamento}
+\label{sec:mvp}
+
+O produto mínimo viável (MVP) concretiza-se como uma cadeia reproduzível para inferência retrospectiva em modo replay sobre gravações existentes, sem aquisição física ao vivo, atendendo a seis requisitos funcionais: (R1) ingestão padronizada dos corpora e aplicação dos gates de qualidade; (R2) pré-processamento causal com manutenção de estado por caso; (R3) estimação contínua da referência BIS pela rede convolucional de 0,15M parâmetros e pelo baseline em Random Forest; (R4) particionamento agrupado com rastreabilidade criptográfica de dados, partições e pesos; (R5) avaliação estatística primária com MAE, $P_K$ e reamostragem bootstrap agrupada por caso; e (R6) execução em replay fail-closed com rejeição imediata de blocos contendo amostras não finitas.
+
+Em medição computacional realizada em CPU (AMD Ryzen 5 8500G, 32 GB de RAM, sem aceleração por GPU) com atualizações a cada 1 s, cada emissão completa (filtragem causal, janelamento e inferência da CNN) consumiu 1,2 ms na mediana e 1,5 ms no percentil 95 com uma \textit{thread} (0,15\% do intervalo disponível de 1 s; 1,3 ms no p95 com quatro \textit{threads}; e 0,91 ms no p95 considerando apenas a passagem direta pela rede), processando integralmente os 4.355 s da gravação do caso 19 em 5,0 s (875 vezes a taxa de tempo real em uma \textit{thread} e 929 vezes com quatro \textit{threads}). Esses tempos medem exclusivamente o custo computacional em software, não incluindo aquisição física, transmissão, interface visual nem o atraso inerente à janela de 5 s e à suavização EWMA.
+
+\subsection{Calibração, incerteza e sensibilidade a offset}
 \label{sec:secundarias}
 
-A calibração, também exploratória, segue a direção da ordenação: a inclinação predito--referência cai de 0,72 no Figshare ativo para 0,02 no VitalDB ativo, e o misto recupera 0,55 no VitalDB e chega a 0,82 no Figshare.
-
-Os intervalos da Tabela~\ref{tab:benchmarks} vêm do bootstrap agrupado por caso ($B=1.000$, seed 42), cujos intervalos aparecem na Figura~\ref{fig:bootstrap}a,b: o painel (a) mostra o Pearson e o (b), o MAE, para cada checkpoint e benchmark, bruto (barra contínua ou tracejada) e com EWMA de span 10 (barra pontilhada). O intervalo do ativo no VitalDB cobre 0,5 em Pearson, coerente com a perda de ordenação já descrita; no Figshare, os intervalos de MAE do ativo e do misto se sobrepõem, o que sustenta a leitura de que a diferença ali não é sustentada. A grade de offset ($-20$ a $+20$ s, sem retreino, Figura~\ref{fig:bootstrap}c,d) mostrou o MAE variar de 7,22 (offset $-20$ s) a 6,76 ($+20$ s), e o Pearson, de cerca de 0,77 a 0,80, em curvas quase retas: tendência pós-hoc, sem valor causal e sem mudar o offset zero \cite{pilge2006}. A variação é pequena frente ao erro total: o alinhamento temporal do rótulo não explica a perda no VitalDB.
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.92\columnwidth]{figures/bootstrap_offset.pdf}
-\caption{Bootstrap agrupado por caso e sensibilidade ao offset do rótulo. (a,b) Pearson e MAE com IC 95\% por bootstrap de casos, bruto e EWMA span 10, para ativo (círculos) e misto (quadrados). (c,d) MAE e Pearson do checkpoint ativo no Figshare, sem retreino, na grade de offset $-20$ a $+20$ s, eixos ampliados (variação total $\leq 0{,}5$ ponto de MAE e $0{,}04$ de Pearson).}
-\label{fig:bootstrap}
-\end{figure}
-
+Na análise exploratória de calibração, a inclinação predito--referência no Figshare foi 0,72 (IC 0,61--0,80) para a CNN ativa, 0,87 (0,68--0,97) para a mista e 0,53 (0,47--0,61) para o Random Forest espectral, com ICC(2,1) de concordância absoluta de 0,78, 0,83 e 0,65. No VitalDB, a inclinação cai para 0,41 (0,30--0,51) na CNN ativa e 0,26 (0,15--0,35) no Random Forest (ICC 0,54 e 0,30), recuperando parcialmente para 0,50 (0,42--0,57; ICC 0,66; 83,1\% das janelas com $|erro|\le 10$ pontos BIS) na CNN mista. Na varredura de alinhamento temporal no Figshare ($-20$ a $+20$ s, sem retreino), o MAE da CNN ativa variou de 7,22 a 6,76 e o Pearson de 0,766 a 0,799 em trajetória quase linear, pequena frente ao erro total e insuficiente para motivar deslocamento do offset zero \cite{pilge2006}.
 
 \section{Discussão e limitações}
 
-Três resultados delimitam este trabalho. Sob validação agrupada, uma CNN de 0,15M de parâmetros fica abaixo da escala de leitura de 10 pontos e ordena os momentos da cirurgia como a referência; com a suavização causal, alcança a faixa de erro do melhor resultado publicado no corpus de origem, a um custo de execução que a mantém candidata a uso ao vivo; e esse desempenho não transporta para outra fonte. Os dois primeiros são o que o trabalho entrega; o terceiro delimita a alegação. A degradação do ativo do Figshare para o VitalDB é evidência de sensibilidade à troca de fonte, não prova de qual diferença a causou. A redução de erro do misto é compatível com adaptação após incorporar participantes VitalDB; como o benchmark é da mesma fonte e já havia sido observado, ele gera hipótese para uma nova coorte travada, não generalização externa \cite{lee2022,tripodai}. O próximo passo é expor o treino a mais fontes, com partição travada e auditoria por hashes.
+Três evidências delimitam este trabalho. Primeiro, sob validação agrupada no Figshare, uma CNN causal de 0,15M parâmetros supera o baseline espectral em Random Forest (MAE 7,03 contra 8,86, $\Delta=-1{,}84$; $P_K$ 0,773 contra 0,722), mostrando ganho concreto da extração temporal convolucional sobre os 14 descritores espectrais clássicos. Segundo, com suavização EWMA causal pós-hoc (span 5, 10 s de idade média), a CNN alcança ordem de grandeza compatível com um TCN-BiLSTM sete vezes maior e não causal, mantendo latência de software de 1,5 ms (p95) em CPU. Terceiro, ambos os modelos treinados apenas no Figshare sofrem perda clara ao trocar para o VitalDB mesmo após sanitização completa da coorte de teste: o Random Forest colapsa para ordenação próxima ao acaso ($P_K$ 0,529, MAE 10,29) e a CNN ativa reduz associação e ordenação ($P_K$ 0,597), ao passo que a CNN mista exposta a 42 participantes VitalDB limpos sustenta MAE 6,24 (5,62 com span 5) e $P_K$ 0,689 nos 15 participantes travados inéditos.
 
-A melhora em 14/15 casos convive com piora no caso 16, e os agregados por janela privilegiam cirurgias longas. A referência de 10 unidades é escala de concordância entre medições do monitor, não limiar para MAE \cite{harada2021}. Para a validação futura, o desenho mínimo seria uma coorte travada de outra fonte, com partição por participante definida antes de qualquer inspeção, métricas primárias pré-registradas (MAE por janela e $P_K$) e relato de calibração; sem isso, qualquer novo candidato repete o estatuto exploratório deste trabalho \cite{tripodai,archer2021}.
+O endurecimento dos gates de qualidade teve papel central na integridade científica dos resultados: dos 140 candidatos novos do lote 2 e 17 do lote 1 inicialmente separados para a extensão da coorte, a maioria foi colocada em quarentena por lacunas $>2$ s, excesso de BIS=0 ou sinal plano (incluindo gravações com 100\% de BIS=0 e ruído de eletrodo desconectado de $\sim0{,}30\,\mu V$). Treinar e validar o modelo misto exclusivamente em gravações limpas evita o aprendizado de atalhos espúrios ligados a falhas de aquisição. A paridade do replay fail-closed confirmou equivalência numérica no Figshare e cobertura de 99,95\% no VitalDB, restando como próximo passo medir o replay com passo de 1 s na grade nativa do monitor VitalDB.
 
-Uma diferença operacional separa o benchmark do cenário de execução, e ela é de primeira ordem. No Figshare ela foi medida e é nula: o replay com passo de 5 s reproduziu as predições offline (Seção~\ref{sec:replay}). No VitalDB não foi medida. Nos 15 casos VitalDB, a construção offline interpola valores não finitos, podendo usar amostras posteriores à janela, e interpola o BIS para uma grade de 1 s sem máscara persistida; o replay causal, ao contrário, rejeita a janela e nunca lê o futuro. Como a interpolação pode se apoiar em amostras indisponíveis no instante da emissão, os números VitalDB desta avaliação tendem a ser otimistas frente ao que um replay produziria; o tamanho da diferença não foi medido, e a construção foi mantida por fidelidade ao protocolo histórico.
-
-O bootstrap cobre só a variabilidade de reamostrar os casos disponíveis; não cobre incerteza de treinamento, seleção de checkpoint, mudança de centro ou erro do rótulo. O pequeno $n$ Figshare e o reaproveitamento do benchmark VitalDB impedem leitura confirmatória \cite{field2007,archer2021}; a avaliação é pré-clínica.
-
-O alvo é a saída BIS, sensível a EMG, bloqueio neuromuscular, cetamina e atrasos; baixo erro contra o monitor não equivale a medir consciência ou efeito farmacológico \cite{schuller2015,hans2005,pilge2006}. A banda de 0,5--45 Hz inclui gama frontal sensível a EMG, e o \textit{notch} fixo em 50 Hz pode não corresponder à rede de cada centro; nenhuma sensibilidade foi medida. Faixas e limiares de qualidade são heurísticas sem validação clínica; DOSE-I permanece tarefa separada \cite{dosei}.
-
-% Quebra de linha local (sem alterar o texto).
-\begingroup\emergencystretch=1em\relax A suavização EWMA é pós-hoc, com span escolhido após os resultados, e não substitui os números brutos da Tabela~\ref{tab:benchmarks}. A cadeia registra hashes, partições, pré-processamento e replay; a política de amostragem do checkpoint ativo não foi registrada, limitação histórica \cite{tripodai}.
-\par\endgroup
+As principais limitações incluem o desenho retrospectivo observacional, o número reduzido de casos no holdout Figshare ($n=5$), a execução única de treinamento por semente 42, a ausência de registro da política de amostragem do ativo \cite{tripodai}, a dependência de um alvo proprietário sensível a EMG, fármacos e atraso \cite{schuller2015,hans2005,pilge2006} e a escolha pós-hoc do span do EWMA. Qualquer avanço em direção ao uso clínico exigiria coorte externa multicêntrica pré-registrada, aquisição ao vivo em equipamento certificado e avaliação prospectiva de calibração e segurança \cite{tripodai,archer2021}.
 
 \section{Conclusão}
 
-O BrainSniffer entrega uma cadeia compacta, causal e auditável para estimar a referência BIS a partir de EEG frontal. Com 0,15 milhão de parâmetros, dez épocas de treino e execução em CPU, o checkpoint ativo atingiu MAE 7,03 sob validação agrupada e ordenou os momentos da cirurgia como a referência ($P_K$ 0,773). Com uma suavização causal de uma linha sobre as predições congeladas, sem retreino, o misto chega à mesma ordem de grandeza do melhor resultado publicado neste corpus: no span 5, com 10 s de atraso, alcança 6,11 contra os 6,03 $\pm$ 0,38 do TCN-BiLSTM de 2026, que usa cerca de sete vezes mais parâmetros, memória de 45 a 95 s e um filtro de fase zero que não existe ao vivo. Os protocolos diferem, e o span 5 foi escolhido após ver os resultados, logo não é um ranking. O erro fica abaixo da escala de leitura de 10 pontos \cite{harada2021}, o que motiva avaliação prospectiva da cadeia; não demonstra equivalência, aceitabilidade clínica ou não-inferioridade.
-
-O limite é claro e está declarado ao longo do texto: o desempenho não transporta para outra fonte. No VitalDB o ativo perde a ordenação ($P_K$ 0,515, indistinguível do acaso) e erra 12,43, e o misto melhora 14 dos 15 casos apenas após ver essa fonte, o que é adaptação ao domínio, não generalização. A prioridade passa de ``modelo maior'' para ``dados da fonte''. O registro da política de amostragem da execução histórica do checkpoint ativo não foi preservado \cite{tripodai}.
-
-Os resultados são retrospectivos e exploratórios, e limitados pelo rótulo, pelos casos, pelo reuso dos benchmarks e pela imputação offline. A contribuição defensável é uma base auditável para formular e testar hipóteses, não um sistema clínico: o software não mede consciência, não prescreve dose, não controla bomba e não deve acionar alarme ou conduta.
+O BrainSniffer entrega uma cadeia compacta, causal e auditável para estimar a referência BIS em CPU a partir de EEG frontal. No corpus Figshare sob validação agrupada por caso, a CNN de 0,15M parâmetros supera o baseline espectral em Random Forest (MAE 7,03 contra 8,86; $\Delta=-1{,}84$; $P_K$ 0,773 contra 0,722), atinge ordem de grandeza compatível com o melhor resultado publicado mediante suavização causal de 10 s (6,29 contra 6,03 $\pm$ 0,38) e reproduz integralmente as métricas em replay causal com latência de 1,5 ms (p95). Ao testar em 15 participantes travados e limpos do VitalDB, nem a CNN nem o Random Forest treinados só no Figshare preservam ordenação equivalente ($P_K$ 0,597 e 0,529), enquanto a inclusão de 42 participantes limpos da própria fonte leva a CNN mista a MAE 6,24 (5,62 no span 5) com ganho em 12 de 15 casos. Esses resultados deslocam a prioridade de modelos maiores para dados bem auditados da fonte-alvo e sustentam estritamente um protótipo de pesquisa reproduzível --- nunca um sistema clínico para titulação de fármacos, alarme ou diagnóstico de consciência.
 
 \subsection*{Disponibilidade}
-Código em \url{https://github.com/Bruno-BRG/brainsniffer} (MIT), com relatórios e hashes. Dados não redistribuídos: o Figshare (CC BY 4.0) e o VitalDB (CC BY-NC-SA 4.0 e acordo de uso de dados) são baixados pela CLI. Os pesos treinados não são publicados; os obtidos com VitalDB ficam restritos a pesquisa, sem uso comercial.
+Código em \url{https://github.com/Bruno-BRG/brainsniffer} (MIT), com relatórios e hashes. Dados não redistribuídos: Figshare (CC BY 4.0) e VitalDB (CC BY-NC-SA 4.0) são baixados pela CLI. Os pesos não são publicados; os obtidos com VitalDB ficam restritos a pesquisa.
 
-\begin{small}
 \bibliographystyle{sbc}
 \bibliography{referencias}
-\end{small}
 
 \end{document}

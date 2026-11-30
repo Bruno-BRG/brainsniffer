@@ -8,9 +8,14 @@ output/
 data/raw/*.mat
 data/vitaldb/*.npz
 data/vitaldb_train/*.npz
+data/vitaldb_new/*.npz
+data/vitaldb_train_v2/*.npz
+data/vitaldb_external_v2/*.npz
+data/vitaldb_quarantined/*.npz
 data/processed/
 models/*.pt
 models/*.pth
+*.zip
 # Obsolete local candidate outputs; keep other JSON models/reports visible.
 /models/brainsniffer_corpus.json
 /reports/mixed_internal_holdout.json
@@ -29,6 +34,7 @@ docs/artigo/*.synctex.gz
 docs/artigo/*.toc
 docs/artigo/*.xdv
 # Submission files with author-identifying information; keep local, not public.
+docs/Anexo_D_TCC_Ciencia_da_Computacao.docx
 docs/submissao-jhi/jhi_cadastro_autores.docx
 docs/submissao-jhi/jhi_checklist_conformidade.docx
 docs/submissao-jhi/fill_checklist.py

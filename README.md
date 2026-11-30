@@ -20,7 +20,7 @@ O mapa completo das pastas está em [`OVERVIEW.md`](OVERVIEW.md#estrutura-do-rep
 | `tests/` | Testes do pipeline; rodam no CI junto com o `ruff` |
 | `scripts/` | Build do PDF do TCC + reanálises one-off que geram `reports/` |
 | `examples/` | Fichas de manifesto de sinal para bancada/stream (template + sintéticos) |
-| `docs/` | Artigo do TCC, notas, submissão JHI e arquivo morto |
+| `docs/` | Artigo do TCC, slides e roteiro |
 
 ## Recursos e documentação de apoio
 
@@ -44,15 +44,7 @@ O mapa completo das pastas está em [`OVERVIEW.md`](OVERVIEW.md#estrutura-do-rep
 - Benchmark de latência do caminho de streaming, com p50/p95 por chunk e fração do orçamento de tempo real.
 - Download (`download-data`, `download-vitaldb`), treino (`train`, `train-corpus`), bridge JSONL (`stream-json`, `audit-json`) e ficha do equipamento (`validate-intake`) são operações da CLI.
 - Artigo escrito do TCC em LaTeX no formato SBC em [`docs/artigo/tcc_brainsniffer.tex`](docs/artigo/tcc_brainsniffer.tex), com referências em [`docs/artigo/referencias.bib`](docs/artigo/referencias.bib), arquivos do template em [`docs/artigo/latex/`](docs/artigo/latex/) e PDF compilado em [`docs/artigo/tcc_brainsniffer.pdf`](docs/artigo/tcc_brainsniffer.pdf).
-- Índice da documentação em [`docs/README.md`](docs/README.md): artigo, notas, submissão e arquivo morto.
-- Rascunho técnico de apoio em [`docs/notas/article.md`](docs/notas/article.md).
-- Ledger que liga fontes, hipóteses, decisões e limites em [`docs/notas/source_ledger.md`](docs/notas/source_ledger.md).
-- Catálogo de datasets e compatibilidade de cada fonte em [`docs/notas/data_catalog.md`](docs/notas/data_catalog.md).
-- Protocolo e resultado do corpus misto em [`docs/notas/mixed_corpus.md`](docs/notas/mixed_corpus.md).
-- Model card com uso pretendido, métricas, riscos e limites em [`docs/notas/model_card.md`](docs/notas/model_card.md).
-- Guia da avaliação externa exploratória seletiva com VitalDB em [`docs/notas/vitaldb_external_validation.md`](docs/notas/vitaldb_external_validation.md).
-- Ficha de entrada e aceite para equipamento EEG real em [`docs/_archive/real_eeg_intake.md`](docs/_archive/real_eeg_intake.md).
-- Protocolo de avanço da bancada ao modo sombra prospectivo em [`docs/_archive/prospective_protocol.md`](docs/_archive/prospective_protocol.md).
+- Índice da documentação em [`docs/README.md`](docs/README.md): artigo, figuras e históricos.
 - Download e avaliação exploratória VitalDB sem retreino são feitos pela CLI (`download-vitaldb` e `evaluate-external`).
 - A CLI `stream-json --report` registra a auditoria da sessão em JSON sem armazenar
   o EEG bruto.
@@ -75,7 +67,6 @@ O mapa completo das pastas está em [`OVERVIEW.md`](OVERVIEW.md#estrutura-do-rep
   [`examples/stream_metadata.template.json`](examples/stream_metadata.template.json)
   e passe `--metadata-file` aos comandos `audit-json` ou `stream-json`.
   Conflitos entre arquivo, flags e chunks JSON fazem a sessão falhar de forma explícita.
-- Matriz de requisitos, evidências e lacunas em [`docs/notas/project_status.md`](docs/notas/project_status.md).
 
 </details>
 
@@ -103,10 +94,7 @@ uv sync --locked --extra dev
 uv run --locked --extra dev pytest -q
 ```
 
-Os comandos dos experimentos estão em [Uso rápido](#uso-rápido). A proveniência,
-as hipóteses e os limites de interpretação são registrados em
-[`docs/notas/source_ledger.md`](docs/notas/source_ledger.md) e
-[`docs/notas/decisions.md`](docs/notas/decisions.md).
+Os comandos dos experimentos estão em [Uso rápido](#uso-rápido).
 
 ### Limites da reprodução
 
@@ -125,10 +113,7 @@ Para uma apresentação, congele dados, checkpoint, relatórios e configuração
 da sessão, registre seus hashes e mantenha-os somente para leitura. Não treine,
 baixe dados ou substitua o modelo durante a sessão; prepare uma nova versão e
 repita a verificação fora dela. Isto é um requisito operacional, não uma alegação
-de que o filesystem já imponha imutabilidade. O
-[checklist de aceite da demonstração](docs/_archive/research/demo_acceptance_checklist.md)
-foi escrito para a interface web removida e permanece apenas como registro
-histórico: os cenários que ele lista seguem **não executados** nesta revisão.
+de que o filesystem já imponha imutabilidade..
 Correções paralelas e CI não são declarados aprovados por este texto.
 
 ## Uso rápido
@@ -149,11 +134,14 @@ uv run brainsniffer download-data
 # avaliação externa exploratória seletiva; repita --case para outros casos
 uv run brainsniffer download-vitaldb --case 1 --out data/vitaldb
 
-# baixar casos VitalDB destinados ao pool de treino (não use o diretório externo)
-uv run brainsniffer download-vitaldb --case 18 --case 20 --out data/vitaldb_train
+# baixar casos VitalDB destinados ao pool de treino (não use o diretório de holdout)
+uv run brainsniffer download-vitaldb --case 20 --case 27 --out data/vitaldb_train_v2
 
-# auditar Figshare + VitalDB de treino e manter data/vitaldb como holdout congelado
-uv run brainsniffer build-corpus --out reports/corpus_manifest.json
+# auditar Figshare + VitalDB de treino e manter data/vitaldb_external_v2 como coorte travada limpa
+uv run brainsniffer build-corpus --figshare-dir data/raw \
+  --vitaldb-train-dir data/vitaldb_train_v2 \
+  --vitaldb-external-dir data/vitaldb_external_v2 \
+  --out reports/corpus_manifest.json
 
 # treinar candidato com amostragem balanceada por grupo e por fonte
 uv run brainsniffer train-corpus --manifest reports/corpus_manifest.json \
@@ -188,8 +176,8 @@ uv run brainsniffer evaluate-external --checkpoint models/brainsniffer_cnn.pt \
   --case data/vitaldb/vitaldb_case1.npz \
   --case data/vitaldb/vitaldb_case2.npz
 
-# avaliar todos os VitalDB normalizados no diretório, sem esquecer casos
-uv run brainsniffer evaluate-external --data-dir data/vitaldb \
+# avaliar todos os VitalDB limpos da coorte travada, sem esquecer casos
+uv run brainsniffer evaluate-external --data-dir data/vitaldb_external_v2 \
   --checkpoint models/brainsniffer_cnn.pt --bootstrap-samples 1000 \
   --bootstrap-seed 42 --report reports/vitaldb_external_validation.json
 
@@ -384,17 +372,13 @@ O dataset fornece EEG e BIS, não um diagnóstico clínico independente de consc
 ## Referências que orientam as decisões
 
 1. Ma, L. (2017). *EEG and BIS raw data*. Figshare. [DOI e dataset](https://doi.org/10.6084/m9.figshare.5589841.v1).
-2. Li et al. (2022). *Multiscale depth of anaesthesia prediction for surgery using frontal cortex electroencephalography*. [PMC9160818](https://pmc.ncbi.nlm.nih.gov/articles/PMC9160818/). Descreve EEG de 128 Hz, BIS a cada 5 s e quatro estados derivados do BIS.
+2. Nsugbe, E. & Connelly, S. (2022). *Multiscale depth of anaesthesia prediction for surgery using frontal cortex electroencephalography*. [PMC9160818](https://pmc.ncbi.nlm.nih.gov/articles/PMC9160818/). Descreve EEG de 128 Hz, BIS a cada 5 s e quatro estados derivados do BIS.
 3. Lee et al. (2022). *VitalDB, a high-fidelity multi-parameter vital signs database in surgical patients*. [PMC9178032](https://pmc.ncbi.nlm.nih.gov/articles/PMC9178032/). Descreve o corpus perioperatório externo e sua estrutura de sinais.
-4. Yang et al. (2020). *A Real-Time Depth of Anesthesia Monitoring System Based on Deep Neural Network...*. [PubMed 32746339](https://pubmed.ncbi.nlm.nih.gov/32746339/). Justifica investigar uma CNN compacta para inferência em dispositivo de baixo custo, sem transformar o resultado em alegação clínica.
+4. Park, Y. et al. (2020). *A Real-Time Depth of Anesthesia Monitoring System Based on Deep Neural Network...*. [PubMed 32746339](https://pubmed.ncbi.nlm.nih.gov/32746339/). Justifica investigar uma CNN compacta para inferência em dispositivo de baixo custo, sem transformar o resultado em alegação clínica.
 5. Shi et al. (2023). *Estimating the Depth of Anesthesia from EEG Signals Based on a Deep Residual Shrinkage Network*. [PubMed 36679805](https://pubmed.ncbi.nlm.nih.gov/36679805/). Exemplo de regressão de índice de monitor a partir de quatro canais.
 6. Hajat, Ahmad & Andrzejowski (2017). *The role and limitations of EEG-based depth of anaesthesia monitoring*. [PubMed 28044337](https://pubmed.ncbi.nlm.nih.gov/28044337/). Fundamenta a cautela com BIS, paralisação e contexto clínico.
 7. *Open Reimplementation of the BIS Algorithms for Depth of Anesthesia* (2022). [PMC9481655](https://pmc.ncbi.nlm.nih.gov/articles/PMC9481655/). Referência para distinguir índice proprietário, sinais intermediários e validação independente.
 8. FDA, K202621. [Indications and comparison of EEG-based proprietary indices](https://www.accessdata.fda.gov/cdrh_docs/pdf20/K202621.pdf). Registro regulatório que descreve índices 0–100 e o intervalo de referência 40–60 como auxílio de monitoramento.
-
-As decisões detalhadas, as hipóteses e os itens que ainda dependem de validação estão em [`docs/notas/decisions.md`](docs/notas/decisions.md).
-O contrato para uma fonte de EEG real está em [`docs/_archive/live_acquisition.md`](docs/_archive/live_acquisition.md); antes de usar um equipamento, preencha também a [`ficha de entrada de EEG real`](docs/_archive/real_eeg_intake.md).
-O protocolo para avançar de replay para bancada, validação externa travada e modo sombra está em [`docs/_archive/prospective_protocol.md`](docs/_archive/prospective_protocol.md).
 
 ## Possíveis pesquisas futuras
 

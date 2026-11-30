@@ -76,7 +76,10 @@ def main() -> None:
         "min_quality": DEFAULT_MIN_SIGNAL_QUALITY,
         "n_paired_windows": int(ref.size),
         "replay": {**compute_metrics(ref, rep), "pk": prediction_probability(ref, rep)},
-        "offline_same_windows": {**compute_metrics(ref, off), "pk": prediction_probability(ref, off)},
+        "offline_same_windows": {
+            **compute_metrics(ref, off),
+            "pk": prediction_probability(ref, off),
+        },
         "replay_vs_offline_max_abs_diff": float(np.abs(rep - off).max()),
         "per_case": per_case,
         "retrained": False,

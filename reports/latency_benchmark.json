@@ -1,0 +1,40 @@
+{
+  "scope": "research_only",
+  "checkpoint": "models\\brainsniffer_corpus_fixed.pt",
+  "cpu": "AMD64 Family 25 Model 120 Stepping 0, AuthenticAMD",
+  "cpu_model": "AMD Ryzen 5 8500G (6 cores / 12 threads), 32 GB RAM",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "torch": "2.14.0+cpu",
+  "runs": {
+    "threads_1": {
+      "emission_p50_ms": 1.2094000003344263,
+      "emission_p95_ms": 1.5326199996252396,
+      "chunk_p50_ms": 0.1038999998854706,
+      "chunk_p95_ms": 1.3218549999237437,
+      "budget_fraction_p95_of_1s": 0.0015326199996252396,
+      "forward_only_p50_ms": 0.8397000001423294,
+      "forward_only_p95_ms": 0.9065200004897632,
+      "replay_case": "case19.mat",
+      "replay_recording_seconds": 4355.0,
+      "replay_wall_seconds": 4.977812699999959,
+      "replay_speedup_x": 874.8822550113298,
+      "replay_emissions": 4351,
+      "parameters": 146817
+    },
+    "threads_4": {
+      "emission_p50_ms": 1.0756000001492794,
+      "emission_p95_ms": 1.3377000001128172,
+      "chunk_p50_ms": 0.11595000023589819,
+      "chunk_p95_ms": 1.2308200004554237,
+      "budget_fraction_p95_of_1s": 0.0013377000001128171,
+      "forward_only_p50_ms": 0.7428999997500796,
+      "forward_only_p95_ms": 1.0298050006440462,
+      "replay_case": "case19.mat",
+      "replay_recording_seconds": 4355.0,
+      "replay_wall_seconds": 4.686327100000199,
+      "replay_speedup_x": 929.2991946720525,
+      "replay_emissions": 4351,
+      "parameters": 146817
+    }
+  }
+}

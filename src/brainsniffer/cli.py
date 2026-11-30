@@ -546,6 +546,10 @@ def build_parser() -> argparse.ArgumentParser:
     corpus.add_argument("--max-gap-seconds", type=float, default=2.0)
     corpus.add_argument("--min-global-quality", type=float, default=0.35)
     corpus.add_argument("--min-bis-valid-fraction", type=float, default=0.80)
+    corpus.add_argument("--min-bis-std", type=float, default=2.0)
+    corpus.add_argument("--max-bis-zero-fraction", type=float, default=0.10)
+    corpus.add_argument("--max-accepted-bis-zero-fraction", type=float, default=0.03)
+    corpus.add_argument("--min-accepted-window-fraction", type=float, default=0.80)
 
     train_corpus = subparsers.add_parser(
         "train-corpus",
@@ -936,6 +940,10 @@ def main(argv: list[str] | None = None) -> int:
             min_global_quality=args.min_global_quality,
             min_bis_valid_fraction=args.min_bis_valid_fraction,
             min_window_quality=args.min_quality,
+            min_bis_std=args.min_bis_std,
+            max_bis_zero_fraction=args.max_bis_zero_fraction,
+            max_accepted_bis_zero_fraction=args.max_accepted_bis_zero_fraction,
+            min_accepted_window_fraction=args.min_accepted_window_fraction,
         )
         manifest = build_corpus_manifest(
             figshare_dir=args.figshare_dir,

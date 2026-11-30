@@ -83,10 +83,10 @@ if grep -Eqi 'Overfull \\[hv]box|undefined control sequence|citation.+undefined|
   exit 1
 fi
 
-# Limite a pedido do autor: o artigo de referência fecha em exatamente 17 páginas.
-# Na branch de experimento, TCC_MAX_PAGES permite um teto maior sem mudar o padrão.
+# Limite do regulamento: 15 páginas. TCC_MAX_PAGES permite um teto maior
+# durante experimentos sem mudar o padrão.
 page_count="$(pdfinfo "${built_pdf}" | awk '/^Pages:/ {print $2}')"
-max_pages="${TCC_MAX_PAGES:-17}"
+max_pages="${TCC_MAX_PAGES:-15}"
 if [[ ! "${page_count}" =~ ^[0-9]+$ || "${page_count}" -gt "${max_pages}" ]]; then
   echo "erro: PDF tem ${page_count:-contagem-indisponível} páginas; o teto é ${max_pages}" >&2
   exit 1

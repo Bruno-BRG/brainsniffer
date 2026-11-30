@@ -141,3 +141,16 @@ def test_default_quality_gate_rejects_saturated_offset_signal():
     )
     windows = make_windows(case, config)
     assert windows.signals.shape[0] == 0
+
+
+def test_signal_quality_rejects_unplugged_low_ac_noise_with_dc_offset():
+    config = PreprocessConfig()
+    time = np.arange(config.window_samples, dtype=np.float32) / config.sampling_rate
+    unplugged = 15.75 + 0.30 * np.sin(2 * np.pi * 10 * time)
+    assert signal_quality(unplugged, config) == 0.0
+    case = EEGCase(
+        case_id="case-unplugged",
+        eeg=unplugged.astype(np.float32),
+        bis=np.array([0.0], dtype=np.float32),
+    )
+    assert make_windows(case, config).signals.shape[0] == 0

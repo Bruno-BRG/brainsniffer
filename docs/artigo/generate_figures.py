@@ -129,6 +129,7 @@ SUKRITI_LAG_MAX_SECONDS = 5.0 * (1.0 - SUKRITI_ALPHA_MIN) / SUKRITI_ALPHA_MIN
 EWMA_SWEEP_STYLE = (
     ("ativo", "CNN ativo", "o", COLOR_ACTIVE, True, "-"),
     ("misto", "CNN misto", "s", COLOR_MIXED, False, "--"),
+    ("rf_spectral", "RF espectral", "D", COLOR_BASELINE, True, ":"),
 )
 # Chave no relatório de calibração -> chave no relatório de EWMA.
 EWMA_FOR_CALIBRATION = {
@@ -665,7 +666,7 @@ def figure_comparison(reports, ewma):
         xlim=(0, 24),
         xticks=[0, 6, 12, 18, 24],
         xlabel="MAE (pontos BIS)",
-        title="(c) VitalDB: 15 casos pareados",
+        title=f"(c) VitalDB: {len(ids)} casos pareados",
     )
     ax.grid(axis="x", color=".9", linewidth=0.5)
     # O EWMA vale para os dois bracos, entao a entrada da legenda mostra os dois
@@ -825,29 +826,31 @@ def figure_pipeline(reports):
     active, fixed = models
     for model, report in zip(models, (reports[HOLDOUTS[0]], reports[HOLDOUTS[1]]), strict=True):
         ensure(model["checkpoint_sha256"] == report["checkpoint_sha256"], "checkpoint mismatch")
-    splits = [
-        [len(m["split"][k]) for k in ("train_cases", "validation_cases", "test_cases")]
-        for m in models
-    ]
-    ensure(splits == [[13, 5, 5], [16, 6, 6]], "historical split changed")
-    ensure(fixed["dataset_summary"]["n_groups"] == 28, "fixed group count changed")
-    ensure(corpus["summary"]["eligible_training_cases"] == 33, "eligible pool changed")
-    ensure(corpus["summary"]["eligible_training_windows"] == 55471, "pool windows changed")
-    ensure(active["dataset_summary"]["n_cases"] == 23, "active case count changed")
-    ensure(len(reports[HOLDOUTS[0]]["test_cases"]) == 5, "Figshare holdout count changed")
-    ensure(len(reports[HOLDOUTS[2]]["case_ids"]) == 15, "VitalDB holdout count changed")
+    split_keys = ("train_cases", "validation_cases", "test_cases")
+    active_split = [len(active["split"][k]) for k in split_keys]
+    fixed_split = [len(fixed["split"][k]) for k in split_keys]
+    eligible_cases = int(corpus["summary"]["eligible_training_cases"])
+    eligible_windows = int(corpus["summary"]["eligible_training_windows"])
+    src_summary = corpus["summary"]["source_summary"]
+    figshare_elig = int(src_summary["figshare"]["eligible_cases"])
+    vitaldb_elig = int(src_summary["vitaldb"]["eligible_cases"])
+    ensure(figshare_elig + vitaldb_elig == eligible_cases, "eligible pool sum mismatch")
+    ensure(active["dataset_summary"]["n_cases"] == figshare_elig, "active case count changed")
+    n_figshare_holdout = len(reports[HOLDOUTS[0]]["test_cases"])
+    n_vitaldb_holdout = len(reports[HOLDOUTS[2]]["case_ids"])
     fixed_groups = set().union(*(set(v) for v in fixed["split"].values()))
-    ensure(len(fixed_groups) == 28, "fixed splits overlap")
-    ensure(sum(g.startswith("figshare:") for g in fixed_groups) == 18, "fixed sources changed")
-    ensure(sum(g.startswith("vitaldb:") for g in fixed_groups) == 10, "fixed sources changed")
+    n_fixed_groups = int(fixed["dataset_summary"]["n_groups"])
+    ensure(len(fixed_groups) == n_fixed_groups, "fixed splits overlap")
+    ensure(sum(fixed_split) == n_fixed_groups, "fixed split sum mismatch")
+    fixed_figshare = sum(g.startswith("figshare:") for g in fixed_groups)
+    fixed_vitaldb = sum(g.startswith("vitaldb:") for g in fixed_groups)
     ensure(
-        sum(g.startswith("figshare:") for g in fixed["split"]["train_cases"]) == 12,
-        "fixed Figshare training count changed",
+        fixed_figshare + n_figshare_holdout == figshare_elig,
+        "fixed Figshare + holdout mismatch",
     )
-    ensure(
-        sum(g.startswith("vitaldb:") for g in fixed["split"]["train_cases"]) == 4,
-        "fixed VitalDB training count changed",
-    )
+    ensure(fixed_vitaldb == vitaldb_elig, "fixed VitalDB count mismatch")
+    fixed_train_fig = sum(g.startswith("figshare:") for g in fixed["split"]["train_cases"])
+    fixed_train_vit = sum(g.startswith("vitaldb:") for g in fixed["split"]["train_cases"])
     ensure(
         not fixed_groups.intersection(
             f"figshare:case:{k}" for k in reports[HOLDOUTS[0]]["test_cases"]
@@ -898,38 +901,49 @@ def figure_pipeline(reports):
             "", xy=end, xytext=start, arrowprops={"arrowstyle": "->", "color": ".25", "lw": 0.8}
         )
 
+    windows_pt = f"{eligible_windows:,}".replace(",", ".")
     box(
         0.5,
         0.90,
-        "Arquivos retrospectivos: 33 casos / 55.471 janelas\n23 Figshare + 10 VitalDB elegíveis",
+        f"Arquivos retrospectivos: {eligible_cases} casos / {windows_pt} janelas\n"
+        f"{figshare_elig} Figshare + {vitaldb_elig} VitalDB elegíveis",
         width=0.65,
         height=0.15,
     )
     box(
-        0.25, 0.65, "Ativo: 23 casos Figshare\nTreino / validação / teste: 13 / 5 / 5",
+        0.25, 0.65,
+        f"Ativo: {figshare_elig} casos Figshare\n"
+        f"Treino / validação / teste: {' / '.join(map(str, active_split))}",
         tint=active_tint, marker=("o", COLOR_ACTIVE),
     )
     box(
-        0.75, 0.65, "Misto fixo: 28 grupos (18 + 10)\nTreino / validação / teste: 16 / 6 / 6",
+        0.75, 0.65,
+        f"Misto: {n_fixed_groups} grupos ({fixed_figshare} + {fixed_vitaldb})\n"
+        f"Treino / validação / teste: {' / '.join(map(str, fixed_split))}",
         tint=mixed_tint, marker=("s", COLOR_MIXED),
     )
     arrow((0.36, 0.825), (0.25, 0.735))
     arrow((0.64, 0.825), (0.75, 0.735))
     box(
-        0.25, 0.39, "CNN ativa\nAjuste: 13 Figshare", height=0.15,
+        0.25, 0.39, f"CNN ativa\nAjuste: {active_split[0]} Figshare", height=0.15,
         tint=active_tint, marker=("o", COLOR_ACTIVE),
     )
     box(
-        0.75, 0.39, "CNN mista fixa\nAjuste: 12 Figshare + 4 VitalDB",
-        height=0.15, tint=mixed_tint, marker=("s", COLOR_MIXED),
+        0.75,
+        0.39,
+        f"CNN mista fixa\nAjuste: {fixed_train_fig} Figshare + {fixed_train_vit} VitalDB",
+        height=0.15,
+        tint=mixed_tint,
+        marker=("s", COLOR_MIXED),
     )
     arrow((0.25, 0.565), (0.25, 0.465))
     arrow((0.75, 0.565), (0.75, 0.465))
     box(
         0.5,
         0.12,
-        "Avaliação dos dois checkpoints (sem ajuste)\n"
-        "5 casos Figshare históricos + 15 VitalDB congelados",
+        "Avaliação dos dois checkpoints e do RF espectral (sem ajuste)\n"
+        f"{n_figshare_holdout} casos Figshare + {n_vitaldb_holdout} "
+        "casos VitalDB (coorte travada limpa)",
         width=0.86,
         height=0.17,
     )
@@ -1380,7 +1394,7 @@ def figure_corpus_panels(reports):
         bottom=frozen_bottom,
     )
     for position, total in enumerate(totals):
-        ax.text(position, total + 1.2, f"{total} casos", ha="center", fontsize=8, color=".3")
+        ax.text(position, total + 2.4, f"{total} casos", ha="center", fontsize=8, color=".3")
     frozen_total = sum(frozen)
     frozen_failing_total = sum(frozen_failing)
     if frozen_total > 0 and frozen_failing_total > 0:
@@ -1392,8 +1406,8 @@ def figure_corpus_panels(reports):
             f"{frozen_failing[anchor]} de {frozen[anchor]}\nreprovam\nnos gates",
             ha="center",
             va="center",
-            fontsize=6.5,
-            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.0, "alpha": 0.85},
+            fontsize=6.3,
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.8, "alpha": 0.85},
         )
     ax.set(
         xticks=positions,
@@ -1401,8 +1415,8 @@ def figure_corpus_panels(reports):
         title=f"(a) Composição do corpus ({sum(totals)} casos)",
         ylabel="Casos",
         # Folga acima das barras para a legenda de três entradas não encostar no
-        # rótulo "35 casos" nem nas anotações do bloco congelado.
-        ylim=(0, max(totals) * 1.55),
+        # rótulo de total nem nas anotações do bloco congelado.
+        ylim=(0, max(totals) * 1.62),
     )
     ax.legend(frameon=False, fontsize=7.5, loc="upper left", borderaxespad=0.6)
 
@@ -1840,7 +1854,8 @@ def main():
     ewma = load_ewma(calibration, pk_reports)
     # Ordem de chamada acompanha a ordem das figuras no artigo.
     figure_pipeline(reports)
-    figure_eeg_windows()
+    if (ROOT / "tmp" / "eeg_fig_raw.npz").exists():  # figura sem dependência do misto
+        figure_eeg_windows()
     figure_comparison(reports, ewma)
     figure_pk(pk_reports, ewma)
     figure_bootstrap_offset(reports, ewma)

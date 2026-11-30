@@ -103,14 +103,16 @@ artigo, e as capturas do LaTeX carregam a mesma leitura que os "Takeaway" abaixo
 - Pergunta: como o fluxo evita mistura entre desenvolvimento e holdout?
 - Takeaway: a separação por sujeito/caso e o holdout congelado antecedem o
   ajuste; configuração, proveniência e escopo permanecem auditáveis.
-- Dados exibidos: pool elegível de 33 casos/55.471 janelas (23 Figshare + 10
-  VitalDB), ativo Figshare com split 13/5/5 e misto fixo de 28 grupos (18+10)
-  com split 16/6/6. Somente 13 Figshare ajustam o ativo; 12 Figshare + 4 VitalDB
-  ajustam o misto. Avaliação comum: 5 casos Figshare e 15 VitalDB históricos.
-- As setas de avaliação não indicam ajuste. Os cinco casos Figshare históricos
-  ficam fora dos 28 grupos fixos. Figshare não possui identificação de pessoa:
+- Dados exibidos: pool elegível de 65 casos/145.020 janelas (23 Figshare + 42
+  VitalDB limpos), ativo Figshare com split 13/5/5 e misto fixo de 60 grupos
+  (18+42) com split 36/12/12. Somente 13 Figshare ajustam o ativo e o RF; 14
+  Figshare + 22 VitalDB ajustam o misto. Avaliação comum: 5 casos Figshare e 15
+  casos VitalDB (coorte travada limpa, 29.199 janelas).
+- As setas de avaliação não indicam ajuste. Os cinco casos Figshare em holdout
+  ficam fora dos 60 grupos fixos. Figshare não possui identificação de pessoa:
   separar casos não comprova independência entre pessoas. Para o misto, VitalDB
-  é benchmark histórico da mesma fonte já vista, não validação confirmatória.
+  é coorte de participantes inéditos da mesma fonte de desenvolvimento, não
+  validação externa independente.
 - Pré-processamento e inventário completo ficam no método, não em cards.
 - Fontes: `reports/corpus_manifest.json`, `models/brainsniffer_cnn.json` e
   `models/brainsniffer_corpus_fixed.json`. Snapshots LSL só auditam escopo.
@@ -177,10 +179,10 @@ artigo, e as capturas do LaTeX carregam a mesma leitura que os "Takeaway" abaixo
 ## `comparison.png`
 
 - Pergunta: a melhora agregada de MAE se repete caso a caso no VitalDB?
-- Takeaway: o candidato misto reduz MAE em 14 dos 15 casos pareados, mas há
-  heterogeneidade e o `vitaldb_case16` piora 0,67 ponto BIS. Com EWMA span 10,
-  os agregados caem nos dois benchmarks (Figshare misto 6,69 para 5,84 e
-  VitalDB misto 8,60 para 7,89), de forma exploratória.
+- Takeaway: o candidato misto reduz MAE em 12 dos 15 casos pareados, mas há
+  heterogeneidade discreta (casos 88, 104 e 293 pioram 0,05–0,49 ponto BIS). Com
+  EWMA span 10, os agregados caem nos dois benchmarks (Figshare misto 6,88 para
+  6,01 e VitalDB misto 6,24 para 5,54), de forma exploratória.
 - Painéis: (a) MAE agregado e (b) Pearson agregado trazem, por benchmark, a
   versão bruta e a EWMA span 10 (sub-lane inferior, rótulo "EWMA span 10" no
   eixo, marcador semicircular e ligação pontilhada); (c) mostra o MAE pareado
@@ -190,7 +192,7 @@ artigo, e as capturas do LaTeX carregam a mesma leitura que os "Takeaway" abaixo
   EWMA existia apenas para o ativo, embora os dois braços tenham a versão
   suavizada no painel.
 - Grão e unidades: pareamento 1:1 por `case_id` e `n_windows`; 15 casos e
-  38.730 janelas no VitalDB. MAE em pontos BIS; Pearson sem unidade. Os
+  29.199 janelas no VitalDB limpo. MAE em pontos BIS; Pearson sem unidade. Os
   agregados Figshare usam 5 casos/5.523 janelas.
 - Fontes: `reports/figshare_holdout_evaluation.json`,
   `reports/mixed_fixed_figshare_holdout.json`,
@@ -202,11 +204,11 @@ artigo, e as capturas do LaTeX carregam a mesma leitura que os "Takeaway" abaixo
 
 - Pergunta: o indicador ordena corretamente a profundidade observada, e quanto
   disso sobrevive à troca de fonte de dados?
-- Takeaway: no Figshare o ativo fica em Pk 0,773 e o misto em 0,774; no VitalDB
-  o ativo cai para 0,515, praticamente acaso, e o misto chega a 0,672. O misto
-  melhora MAE e Pearson no Figshare sem mover Pk, o que separa ganho de escala
-  de ganho de ordenação. Com EWMA span 10, o misto sobe para 0,791 no Figshare e
-  0,703 no VitalDB, enquanto o ativo no VitalDB permanece em 0,511.
+- Takeaway: no Figshare o ativo fica em Pk 0,773 e o misto em 0,775; no VitalDB
+  o ativo cai para 0,597 e o misto chega a 0,689. O misto melhora MAE e Pearson
+  no Figshare sem mover Pk, o que separa ganho de escala de ganho de ordenação.
+  Com EWMA span 10, o misto sobe para 0,794 no Figshare e 0,735 no VitalDB,
+  enquanto o ativo no VitalDB chega a 0,612.
 - Painéis: cada benchmark tem uma linha bruta (com IC 95% por caso) e uma linha
   EWMA span 10 (sem IC, pois não há bootstrap de $P_K$ para o EWMA).
 - Métrica: probabilidade de predição Pk de Smith, Dutton e Smith
@@ -215,7 +217,7 @@ artigo, e as capturas do LaTeX carregam a mesma leitura que os "Takeaway" abaixo
   são excluídos e pares empatados no indicador contam 0,5.
 - Escala observada: o BIS de referência do monitor, não um desfecho de resposta
   ao estímulo como no artigo original.
-- Grão e unidades: Figshare com 5 casos/5.523 janelas e VitalDB com 15/38.730;
+- Grão e unidades: Figshare com 5 casos/5.523 janelas e VitalDB com 15/29.199;
   IC 95% por reamostragem de casos (B=1.000, seed 42); Pk sem unidade.
 - Fontes: `reports/pk_figshare_active.json`, `reports/pk_figshare_mixed.json`,
   `reports/pk_vitaldb_active.json` e `reports/pk_vitaldb_mixed.json`, auditados
@@ -235,8 +237,8 @@ quando se mexe no referencial e não no modelo.
 - Pergunta (c,d): as métricas mudam quando apenas o alinhamento do BIS varia?
 - Takeaway: a incerteza depende do holdout e deve acompanhar as estimativas;
   os cinco casos Figshare limitam a leitura do intervalo interno. O EWMA span 10
-  desloca os intervalos para baixo no MAE (Figshare misto 5,65--8,53 para
-  4,56--7,62) sem alterar a conclusão de incerteza. No grid de -20 a +20 s,
+  desloca os intervalos para baixo no MAE (Figshare misto 6,10--8,42 para
+  5,04--7,60) sem alterar a conclusão de incerteza. No grid de -20 a +20 s,
   offsets posteriores reduzem MAE e elevam Pearson gradualmente; a tendência é
   pós-hoc e serve apenas para gerar hipótese.
 - Painéis: (a) Pearson por caso e (b) MAE por caso, cada um com o intervalo
@@ -247,7 +249,7 @@ quando se mexe no referencial e não no modelo.
   ou restringidos a suporte comum. Segmentos apenas unem pontos testados; N
   varia entre offsets. A linha vertical indica 0 s, não um ótimo selecionado.
 - Grão e unidades: 1.000 reamostragens por caso, seed 42; Figshare com 5
-  casos/5.523 janelas e VitalDB com 15/38.730; MAE em pontos BIS e Pearson sem
+  casos/5.523 janelas e VitalDB com 15/29.199; MAE em pontos BIS e Pearson sem
   unidade.
 - Leitura do intervalo: o marcador é a métrica observada registrada em
   `metrics` (ou `recomputed_test_metrics` no relatório Figshare ativo), e as
@@ -269,10 +271,10 @@ quando se mexe no referencial e não no modelo.
   atraso a cadeia alcança o melhor resultado publicado no corpus?
 - Takeaway: o resultado comparável do TCN-BiLSTM (6,03 ± 0,38) vem do protocolo
   por sujeito, onde o α é escolhido por fold e recai sobretudo em 0,05 ou 0,10 —
-  isto é, de 45 a 95 s de idade média. Do span 3 ao 15, de 5 s a 35 s, o misto
+  isto é, de 45 a 95 s de idade média. Do span 5 ao 15, de 10 s a 35 s, o misto
   cai dentro ou abaixo desse intervalo de erro, com toda a varredura à esquerda
-  da faixa em que eles operam. O span 5 é a comparação principal: 6,11 com 10 s
-  de atraso. O span 10 dá o melhor MAE (5,84), mas dobra o atraso para 22,5 s, e
+  da faixa em que eles operam. O span 5 é a comparação principal: 6,29 com 10 s
+  de atraso. O span 10 dá 6,01, mas dobra o atraso para 22,5 s, e
   o ganho além do span 5 é em parte emprestado da suavização. O α = 0,35, que
   casaria com o span 5, vale só para as curvas de sensibilidade dos splits
   aleatórios, outro regime.
@@ -286,7 +288,7 @@ quando se mexe no referencial e não no modelo.
   aberto: CNN misto; diamante cheio: RF espectral.
 - Escopo: a varredura é pós-hoc e exploratória, sem retreino, sobre predições
   congeladas; span 1 reproduz o bruto auditado. Os IC 95% por bootstrap
-  agrupado por caso existem para os spans 1, 5 e 10 (span 5: 4,84--7,96); não há
+  agrupado por caso existem para os spans 1, 5 e 10 (span 5: 5,41--7,85); não há
   bootstrap de $P_K$ por span.
 - Fonte: `reports/ewma_postprocess.json` (auditado; o span 1 confere com os
   agregados históricos); α e faixa de atraso do TCN-BiLSTM conforme
@@ -297,17 +299,16 @@ quando se mexe no referencial e não no modelo.
 
 - Pergunta: como o corpus se compõe e por que os dois gates de qualidade não são
   redundantes?
-- Takeaway: os 59 arquivos se dividem em categorias mutuamente exclusivas por
-  fonte — 33 elegíveis de desenvolvimento, 11 em quarentena de desenvolvimento e
-  15 congelados do benchmark histórico, que ficam fora do pool — e um caso pode
-  ter quase todo o EEG finito e ainda perder janelas por qualidade, ou ser
-  retido antes da contagem por lacuna inválida.
-- Painéis: (a) casos por fonte (24 Figshare + 35 VitalDB = 59), empilhando
+- Takeaway: os 101 arquivos dividem-se em categorias mutuamente exclusivas por
+  fonte — 65 elegíveis de desenvolvimento (23 Figshare + 42 VitalDB), 21 em
+  quarentena de desenvolvimento (1 Figshare + 20 VitalDB) e 15 congelados limpos
+  da coorte VitalDB travada — e um caso pode ter quase todo o EEG finito e
+  ainda perder janelas ou reprovar pelos gates anti-BIS=0 e sinal plano.
+- Painéis: (a) casos por fonte (24 Figshare + 77 VitalDB = 101), empilhando
   elegíveis de desenvolvimento, quarentena de desenvolvimento e congelados fora
-  do pool, com a soma rotulada por fonte e a anotação de que 9 dos 15 congelados
-  reprovam nos gates internos (sobre a mesma barra, sem dupla contagem); (b)
-  fração de amostras de EEG finitas contra fração de janelas aceitas, com a linha
-  tracejada no gate de 90% de finitude.
+  do pool, com a soma rotulada por fonte (os 15 congelados passam todos nos
+  gates limpos); (b) fração de amostras de EEG finitas contra fração de janelas
+  aceitas, com a linha tracejada no gate de 90% de finitude.
 - Fontes: `reports/corpus_manifest.json`.
 
 ## `training_panels.png`
@@ -316,11 +317,10 @@ quando se mexe no referencial e não no modelo.
   domínio em que foi ajustado?
 - Takeaway: a perda de treino e as métricas de validação medem coisas diferentes
   (adimensional versus pontos BIS) e o critério de leitura é a validação; na
-  calibração, o ativo perde a relação no VitalDB (inclinação 0,02, ICC 0,02) e o
-  misto recupera parcialmente (0,55, ICC 0,67) sem igualar o Figshare. O EWMA
-  span 10 eleva o ICC do misto (Figshare 0,81 para 0,86; VitalDB 0,67 para 0,71)
-  e mantém a inclinação (0,82 para 0,84; 0,55 para 0,54), mas não recupera a
-  ordenação do ativo no VitalDB (ICC 0,03).
+  calibração no VitalDB limpo, o ativo reduz inclinação para 0,41 (ICC 0,54) e
+  o RF espectral cai para 0,26 (ICC 0,30), enquanto o misto atinge 0,50 (ICC
+  0,66; 83,1% com |erro| ≤ 10). O EWMA span 10 eleva o ICC do misto (Figshare
+  0,83 para 0,87; VitalDB 0,66 para 0,72) e mantém o RF no VitalDB em ICC 0,38.
 - Painéis: (a) histórico de treino e validação por época (perda de treino,
   adimensional, e MAE/RMSE de validação, em pontos BIS); (b) inclinação da reta
   de calibração predito~referência por braço, com IC 95% por bootstrap de casos
@@ -337,9 +337,9 @@ quando se mexe no referencial e não no modelo.
   (a) fica embaixo à esquerda, porque no canto superior caía sobre a curva de
   RMSE, a mais alta das três.
 - Escopo: a projeção teórica de MAE por número de casos permanece apenas nos
-  relatórios e no painel do site, fora do artigo; aqui a calibração é medida nos
-  mesmos holdouts auditados (Figshare com 5 casos/5.523 janelas e VitalDB com
-  15/38.730; B=1.000, seed 42) e confere n e MAE com os agregados históricos.
+  relatórios, fora do artigo; aqui a calibração é medida nos mesmos holdouts
+  auditados (Figshare com 5 casos/5.523 janelas e VitalDB com 15/29.199;
+  B=1.000, seed 42) e confere n e MAE com os agregados.
 - Fontes: `models/brainsniffer_cnn.json`, `reports/calibration_analysis.json` e
   `reports/ewma_postprocess.json` (inclinações e ICC do span 10).
 

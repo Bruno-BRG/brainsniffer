@@ -20,7 +20,14 @@ def _write_mat(path, *, samples=1280, bis=(50.0, 55.0)):
         handle.create_dataset("bis", data=np.asarray(bis, dtype=np.float32))
 
 
-def _write_npz(path, *, eeg, case_id="vitaldb_case1", subject_id="subject-1"):
+def _write_npz(
+    path,
+    *,
+    eeg,
+    case_id="vitaldb_case1",
+    subject_id="subject-1",
+    bis=(50.0, 55.0, 60.0),
+):
     np.savez_compressed(
         path,
         case_id=np.asarray(case_id),
@@ -28,7 +35,7 @@ def _write_npz(path, *, eeg, case_id="vitaldb_case1", subject_id="subject-1"):
         subject_id=np.asarray(subject_id),
         source_dataset=np.asarray("VitalDB Open Dataset"),
         eeg=np.asarray(eeg, dtype=np.float32),
-        bis=np.asarray([50.0, 55.0, 60.0], dtype=np.float32),
+        bis=np.asarray(bis, dtype=np.float32),
         sampling_rate=np.asarray(128.0),
         label_interval_seconds=np.asarray(1.0),
     )
@@ -91,3 +98,40 @@ def test_build_manifest_keeps_external_cases_out_of_training(tmp_path):
     selected = corpus_paths(loaded)
     assert all("vitaldb_case1" not in item.name for item in selected)
     assert len(selected) == 4
+
+
+def test_audit_quarantines_bis_zero_and_low_variance_outliers(tmp_path):
+    dead_path = tmp_path / "vitaldb_case150.npz"
+    n_samples = 128 * 10
+    _write_npz(
+        dead_path,
+        case_id="vitaldb_case150",
+        subject_id="subject-150",
+        eeg=15.0 + 0.3 * np.sin(np.arange(n_samples, dtype=np.float32)),
+        bis=np.zeros(10, dtype=np.float32),
+    )
+    dead_record = audit_corpus_case(dead_path, role="development_pool")
+    assert dead_record["quality_status"] == "quarantine"
+    assert dead_record["eligible_for_training"] is False
+    assert {
+        "bis_low_variance",
+        "bis_zero_fraction_above_gate",
+        "no_accepted_windows",
+        "accepted_window_fraction_below_gate",
+    } <= set(dead_record["exclusion_reasons"])
+
+    partial_path = tmp_path / "vitaldb_case134.npz"
+    n_long = 128 * 25
+    bis_long = np.full(25, 55.0, dtype=np.float32)
+    bis_long[:6] = 0.0  # 24% > 10%
+    _write_npz(
+        partial_path,
+        case_id="vitaldb_case134",
+        subject_id="subject-134",
+        eeg=10.0 * np.sin(np.arange(n_long, dtype=np.float32)),
+        bis=bis_long,
+    )
+    partial_record = audit_corpus_case(partial_path, role="development_pool")
+    assert partial_record["quality_status"] == "quarantine"
+    assert "bis_zero_fraction_above_gate" in partial_record["exclusion_reasons"]
+    assert "accepted_bis_zero_above_gate" in partial_record["exclusion_reasons"]

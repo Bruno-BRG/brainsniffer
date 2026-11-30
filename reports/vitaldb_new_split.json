@@ -1,0 +1,1744 @@
+{
+  "batch2_downloaded": 140,
+  "batch2_pass": 26,
+  "batch2_quarantine": 114,
+  "batch2_dev": [
+    "vitaldb_case190",
+    "vitaldb_case192",
+    "vitaldb_case207",
+    "vitaldb_case211",
+    "vitaldb_case239",
+    "vitaldb_case245",
+    "vitaldb_case251",
+    "vitaldb_case252",
+    "vitaldb_case261",
+    "vitaldb_case266",
+    "vitaldb_case282",
+    "vitaldb_case283",
+    "vitaldb_case285",
+    "vitaldb_case286",
+    "vitaldb_case296",
+    "vitaldb_case298",
+    "vitaldb_case317",
+    "vitaldb_case322"
+  ],
+  "batch2_locked": [
+    "vitaldb_case204",
+    "vitaldb_case212",
+    "vitaldb_case250",
+    "vitaldb_case258",
+    "vitaldb_case279",
+    "vitaldb_case284",
+    "vitaldb_case293",
+    "vitaldb_case316"
+  ],
+  "batch1_locked_retained": [
+    "vitaldb_case54",
+    "vitaldb_case71",
+    "vitaldb_case88",
+    "vitaldb_case104",
+    "vitaldb_case109",
+    "vitaldb_case117",
+    "vitaldb_case121"
+  ],
+  "batch1_locked_quarantined": [
+    {
+      "case": "vitaldb_case59",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4083",
+      "duration_s": 3350.6640625,
+      "accepted_windows": 529
+    },
+    {
+      "case": "vitaldb_case62",
+      "status": "quarantine",
+      "reasons": [
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:993",
+      "duration_s": 10262.59375,
+      "accepted_windows": 1947
+    },
+    {
+      "case": "vitaldb_case78",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4100",
+      "duration_s": 4181.1796875,
+      "accepted_windows": 703
+    },
+    {
+      "case": "vitaldb_case82",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:82",
+      "duration_s": 3898.0234375,
+      "accepted_windows": 604
+    },
+    {
+      "case": "vitaldb_case93",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2845",
+      "duration_s": 4135.6640625,
+      "accepted_windows": 666
+    },
+    {
+      "case": "vitaldb_case126",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3178",
+      "duration_s": 5748.3984375,
+      "accepted_windows": 983
+    },
+    {
+      "case": "vitaldb_case134",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:3738",
+      "duration_s": 5716.1640625,
+      "accepted_windows": 607
+    },
+    {
+      "case": "vitaldb_case139",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1293",
+      "duration_s": 4930.734375,
+      "accepted_windows": 720
+    },
+    {
+      "case": "vitaldb_case150",
+      "status": "quarantine",
+      "reasons": [
+        "global_quality_below_gate",
+        "bis_low_variance",
+        "bis_zero_fraction_above_gate",
+        "no_accepted_windows",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:376",
+      "duration_s": 5296.2890625,
+      "accepted_windows": 0
+    },
+    {
+      "case": "vitaldb_case168",
+      "status": "quarantine",
+      "reasons": [
+        "global_quality_below_gate",
+        "bis_low_variance",
+        "bis_zero_fraction_above_gate",
+        "no_accepted_windows",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:1930",
+      "duration_s": 9179.140625,
+      "accepted_windows": 0
+    }
+  ],
+  "eligible_dev_vitaldb": [
+    "vitaldb_case20",
+    "vitaldb_case27",
+    "vitaldb_case30",
+    "vitaldb_case31",
+    "vitaldb_case34",
+    "vitaldb_case37",
+    "vitaldb_case41",
+    "vitaldb_case57",
+    "vitaldb_case58",
+    "vitaldb_case60",
+    "vitaldb_case61",
+    "vitaldb_case66",
+    "vitaldb_case72",
+    "vitaldb_case77",
+    "vitaldb_case79",
+    "vitaldb_case89",
+    "vitaldb_case107",
+    "vitaldb_case112",
+    "vitaldb_case114",
+    "vitaldb_case118",
+    "vitaldb_case124",
+    "vitaldb_case135",
+    "vitaldb_case147",
+    "vitaldb_case148",
+    "vitaldb_case190",
+    "vitaldb_case192",
+    "vitaldb_case207",
+    "vitaldb_case211",
+    "vitaldb_case239",
+    "vitaldb_case245",
+    "vitaldb_case251",
+    "vitaldb_case252",
+    "vitaldb_case261",
+    "vitaldb_case266",
+    "vitaldb_case282",
+    "vitaldb_case283",
+    "vitaldb_case285",
+    "vitaldb_case286",
+    "vitaldb_case296",
+    "vitaldb_case298",
+    "vitaldb_case317",
+    "vitaldb_case322"
+  ],
+  "quarantined_dev_vitaldb": [
+    "vitaldb_case24",
+    "vitaldb_case33",
+    "vitaldb_case35",
+    "vitaldb_case39",
+    "vitaldb_case45",
+    "vitaldb_case70",
+    "vitaldb_case80",
+    "vitaldb_case86",
+    "vitaldb_case87",
+    "vitaldb_case92",
+    "vitaldb_case98",
+    "vitaldb_case100",
+    "vitaldb_case106",
+    "vitaldb_case120",
+    "vitaldb_case123",
+    "vitaldb_case131",
+    "vitaldb_case132",
+    "vitaldb_case137",
+    "vitaldb_case159",
+    "vitaldb_case163"
+  ],
+  "new_dev": [
+    "vitaldb_case20",
+    "vitaldb_case27",
+    "vitaldb_case30",
+    "vitaldb_case31",
+    "vitaldb_case34",
+    "vitaldb_case37",
+    "vitaldb_case41",
+    "vitaldb_case57",
+    "vitaldb_case58",
+    "vitaldb_case60",
+    "vitaldb_case61",
+    "vitaldb_case66",
+    "vitaldb_case72",
+    "vitaldb_case77",
+    "vitaldb_case79",
+    "vitaldb_case89",
+    "vitaldb_case107",
+    "vitaldb_case112",
+    "vitaldb_case114",
+    "vitaldb_case118",
+    "vitaldb_case124",
+    "vitaldb_case135",
+    "vitaldb_case147",
+    "vitaldb_case148",
+    "vitaldb_case190",
+    "vitaldb_case192",
+    "vitaldb_case207",
+    "vitaldb_case211",
+    "vitaldb_case239",
+    "vitaldb_case245",
+    "vitaldb_case251",
+    "vitaldb_case252",
+    "vitaldb_case261",
+    "vitaldb_case266",
+    "vitaldb_case282",
+    "vitaldb_case283",
+    "vitaldb_case285",
+    "vitaldb_case286",
+    "vitaldb_case296",
+    "vitaldb_case298",
+    "vitaldb_case317",
+    "vitaldb_case322"
+  ],
+  "new_locked_holdout": [
+    "vitaldb_case54",
+    "vitaldb_case71",
+    "vitaldb_case88",
+    "vitaldb_case104",
+    "vitaldb_case109",
+    "vitaldb_case117",
+    "vitaldb_case121",
+    "vitaldb_case204",
+    "vitaldb_case212",
+    "vitaldb_case250",
+    "vitaldb_case258",
+    "vitaldb_case279",
+    "vitaldb_case284",
+    "vitaldb_case293",
+    "vitaldb_case316"
+  ],
+  "records": [
+    {
+      "case": "vitaldb_case169",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2027",
+      "duration_s": 6302.140625,
+      "accepted_windows": 1120
+    },
+    {
+      "case": "vitaldb_case171",
+      "status": "quarantine",
+      "reasons": [
+        "finite_fraction_below_gate",
+        "nonfinite_gap_above_gate",
+        "global_quality_below_gate",
+        "bis_valid_fraction_below_gate",
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5709",
+      "duration_s": 7611.8046875,
+      "accepted_windows": 719
+    },
+    {
+      "case": "vitaldb_case172",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4301",
+      "duration_s": 5316.4453125,
+      "accepted_windows": 1029
+    },
+    {
+      "case": "vitaldb_case173",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1630",
+      "duration_s": 5937.8515625,
+      "accepted_windows": 1012
+    },
+    {
+      "case": "vitaldb_case174",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1243",
+      "duration_s": 4012.7265625,
+      "accepted_windows": 651
+    },
+    {
+      "case": "vitaldb_case175",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3923",
+      "duration_s": 11912.484375,
+      "accepted_windows": 2202
+    },
+    {
+      "case": "vitaldb_case176",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "global_quality_below_gate",
+        "bis_low_variance",
+        "bis_zero_fraction_above_gate",
+        "no_accepted_windows",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:5735",
+      "duration_s": 6691.296875,
+      "accepted_windows": 0
+    },
+    {
+      "case": "vitaldb_case177",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5169",
+      "duration_s": 21950.3125,
+      "accepted_windows": 4361
+    },
+    {
+      "case": "vitaldb_case178",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5756",
+      "duration_s": 13293.1953125,
+      "accepted_windows": 2509
+    },
+    {
+      "case": "vitaldb_case179",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4094",
+      "duration_s": 4688.6796875,
+      "accepted_windows": 749
+    },
+    {
+      "case": "vitaldb_case181",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2700",
+      "duration_s": 13978.3984375,
+      "accepted_windows": 2528
+    },
+    {
+      "case": "vitaldb_case182",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:426",
+      "duration_s": 12923.984375,
+      "accepted_windows": 2420
+    },
+    {
+      "case": "vitaldb_case183",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5923",
+      "duration_s": 5723.546875,
+      "accepted_windows": 1046
+    },
+    {
+      "case": "vitaldb_case184",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3283",
+      "duration_s": 34647.6328125,
+      "accepted_windows": 6815
+    },
+    {
+      "case": "vitaldb_case186",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:576",
+      "duration_s": 9986.9921875,
+      "accepted_windows": 1796
+    },
+    {
+      "case": "vitaldb_case187",
+      "status": "quarantine",
+      "reasons": [
+        "global_quality_below_gate",
+        "bis_low_variance",
+        "bis_zero_fraction_above_gate",
+        "no_accepted_windows",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:262",
+      "duration_s": 7912.859375,
+      "accepted_windows": 0
+    },
+    {
+      "case": "vitaldb_case188",
+      "status": "quarantine",
+      "reasons": [
+        "global_quality_below_gate",
+        "bis_low_variance",
+        "bis_zero_fraction_above_gate",
+        "no_accepted_windows",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:3500",
+      "duration_s": 5333.9296875,
+      "accepted_windows": 0
+    },
+    {
+      "case": "vitaldb_case190",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:2657",
+      "duration_s": 15938.8515625,
+      "accepted_windows": 3048
+    },
+    {
+      "case": "vitaldb_case191",
+      "status": "quarantine",
+      "reasons": [
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5069",
+      "duration_s": 9909.7578125,
+      "accepted_windows": 1822
+    },
+    {
+      "case": "vitaldb_case192",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:1203",
+      "duration_s": 10008.296875,
+      "accepted_windows": 1846
+    },
+    {
+      "case": "vitaldb_case193",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1643",
+      "duration_s": 8642.96875,
+      "accepted_windows": 1557
+    },
+    {
+      "case": "vitaldb_case194",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:990",
+      "duration_s": 8707.4921875,
+      "accepted_windows": 1458
+    },
+    {
+      "case": "vitaldb_case195",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3424",
+      "duration_s": 20688.0390625,
+      "accepted_windows": 3872
+    },
+    {
+      "case": "vitaldb_case196",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5889",
+      "duration_s": 8708.9296875,
+      "accepted_windows": 1713
+    },
+    {
+      "case": "vitaldb_case197",
+      "status": "quarantine",
+      "reasons": [
+        "finite_fraction_below_gate",
+        "nonfinite_gap_above_gate",
+        "global_quality_below_gate",
+        "bis_valid_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:4992",
+      "duration_s": 12940.4375,
+      "accepted_windows": 1935
+    },
+    {
+      "case": "vitaldb_case198",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1198",
+      "duration_s": 15025.3125,
+      "accepted_windows": 2891
+    },
+    {
+      "case": "vitaldb_case199",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:5560",
+      "duration_s": 6928.7890625,
+      "accepted_windows": 955
+    },
+    {
+      "case": "vitaldb_case200",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2194",
+      "duration_s": 9554.859375,
+      "accepted_windows": 1697
+    },
+    {
+      "case": "vitaldb_case201",
+      "status": "quarantine",
+      "reasons": [
+        "global_quality_below_gate",
+        "bis_low_variance",
+        "bis_zero_fraction_above_gate",
+        "no_accepted_windows",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:5283",
+      "duration_s": 2592.2109375,
+      "accepted_windows": 0
+    },
+    {
+      "case": "vitaldb_case202",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1918",
+      "duration_s": 30937.90625,
+      "accepted_windows": 6063
+    },
+    {
+      "case": "vitaldb_case203",
+      "status": "quarantine",
+      "reasons": [
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4546",
+      "duration_s": 6704.765625,
+      "accepted_windows": 1260
+    },
+    {
+      "case": "vitaldb_case204",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:3765",
+      "duration_s": 12006.4453125,
+      "accepted_windows": 2226
+    },
+    {
+      "case": "vitaldb_case205",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2776",
+      "duration_s": 13191.5625,
+      "accepted_windows": 2407
+    },
+    {
+      "case": "vitaldb_case206",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:5556",
+      "duration_s": 9932.828125,
+      "accepted_windows": 1571
+    },
+    {
+      "case": "vitaldb_case207",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:78",
+      "duration_s": 10068.2421875,
+      "accepted_windows": 1846
+    },
+    {
+      "case": "vitaldb_case208",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2994",
+      "duration_s": 9091.4375,
+      "accepted_windows": 1586
+    },
+    {
+      "case": "vitaldb_case210",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4060",
+      "duration_s": 17443.78125,
+      "accepted_windows": 3361
+    },
+    {
+      "case": "vitaldb_case211",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:108",
+      "duration_s": 9555.65625,
+      "accepted_windows": 1759
+    },
+    {
+      "case": "vitaldb_case212",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:2768",
+      "duration_s": 3110.8671875,
+      "accepted_windows": 574
+    },
+    {
+      "case": "vitaldb_case213",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2690",
+      "duration_s": 5114.359375,
+      "accepted_windows": 879
+    },
+    {
+      "case": "vitaldb_case214",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1511",
+      "duration_s": 7361.21875,
+      "accepted_windows": 1290
+    },
+    {
+      "case": "vitaldb_case215",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2451",
+      "duration_s": 6044.4453125,
+      "accepted_windows": 1044
+    },
+    {
+      "case": "vitaldb_case216",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5198",
+      "duration_s": 5678.984375,
+      "accepted_windows": 863
+    },
+    {
+      "case": "vitaldb_case218",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2303",
+      "duration_s": 18736.796875,
+      "accepted_windows": 3463
+    },
+    {
+      "case": "vitaldb_case219",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:924",
+      "duration_s": 4907.2578125,
+      "accepted_windows": 803
+    },
+    {
+      "case": "vitaldb_case220",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:693",
+      "duration_s": 9604.2109375,
+      "accepted_windows": 1778
+    },
+    {
+      "case": "vitaldb_case221",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:5061",
+      "duration_s": 5757.078125,
+      "accepted_windows": 816
+    },
+    {
+      "case": "vitaldb_case222",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4526",
+      "duration_s": 8458.2109375,
+      "accepted_windows": 1484
+    },
+    {
+      "case": "vitaldb_case223",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5748",
+      "duration_s": 5700.53125,
+      "accepted_windows": 1014
+    },
+    {
+      "case": "vitaldb_case224",
+      "status": "quarantine",
+      "reasons": [
+        "finite_fraction_below_gate",
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5465",
+      "duration_s": 7432.5859375,
+      "accepted_windows": 1114
+    },
+    {
+      "case": "vitaldb_case226",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1633",
+      "duration_s": 5621.90625,
+      "accepted_windows": 976
+    },
+    {
+      "case": "vitaldb_case227",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2510",
+      "duration_s": 5459.8671875,
+      "accepted_windows": 959
+    },
+    {
+      "case": "vitaldb_case228",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4972",
+      "duration_s": 3968.9375,
+      "accepted_windows": 495
+    },
+    {
+      "case": "vitaldb_case229",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4709",
+      "duration_s": 17740.9140625,
+      "accepted_windows": 3429
+    },
+    {
+      "case": "vitaldb_case231",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1205",
+      "duration_s": 6968.3984375,
+      "accepted_windows": 1217
+    },
+    {
+      "case": "vitaldb_case232",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1833",
+      "duration_s": 14067.546875,
+      "accepted_windows": 2576
+    },
+    {
+      "case": "vitaldb_case233",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1206",
+      "duration_s": 14625.375,
+      "accepted_windows": 2774
+    },
+    {
+      "case": "vitaldb_case234",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3961",
+      "duration_s": 15516.3125,
+      "accepted_windows": 2958
+    },
+    {
+      "case": "vitaldb_case235",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1344",
+      "duration_s": 10559.2734375,
+      "accepted_windows": 1929
+    },
+    {
+      "case": "vitaldb_case236",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4981",
+      "duration_s": 20948.6875,
+      "accepted_windows": 4029
+    },
+    {
+      "case": "vitaldb_case237",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5100",
+      "duration_s": 22459.0703125,
+      "accepted_windows": 4248
+    },
+    {
+      "case": "vitaldb_case238",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3024",
+      "duration_s": 12169.4765625,
+      "accepted_windows": 2303
+    },
+    {
+      "case": "vitaldb_case239",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:2272",
+      "duration_s": 13101.125,
+      "accepted_windows": 2452
+    },
+    {
+      "case": "vitaldb_case240",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1865",
+      "duration_s": 6448.765625,
+      "accepted_windows": 1157
+    },
+    {
+      "case": "vitaldb_case241",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2281",
+      "duration_s": 35653.1875,
+      "accepted_windows": 6645
+    },
+    {
+      "case": "vitaldb_case244",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3112",
+      "duration_s": 12213.828125,
+      "accepted_windows": 2165
+    },
+    {
+      "case": "vitaldb_case245",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:2497",
+      "duration_s": 6483.7109375,
+      "accepted_windows": 1251
+    },
+    {
+      "case": "vitaldb_case247",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3060",
+      "duration_s": 21514.8828125,
+      "accepted_windows": 4143
+    },
+    {
+      "case": "vitaldb_case248",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2620",
+      "duration_s": 5978.6875,
+      "accepted_windows": 1073
+    },
+    {
+      "case": "vitaldb_case250",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:1092",
+      "duration_s": 11949.0078125,
+      "accepted_windows": 2206
+    },
+    {
+      "case": "vitaldb_case251",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:5570",
+      "duration_s": 25534.3125,
+      "accepted_windows": 4725
+    },
+    {
+      "case": "vitaldb_case252",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:4724",
+      "duration_s": 19315.46875,
+      "accepted_windows": 3708
+    },
+    {
+      "case": "vitaldb_case253",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4151",
+      "duration_s": 4819.0,
+      "accepted_windows": 833
+    },
+    {
+      "case": "vitaldb_case254",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4848",
+      "duration_s": 5014.125,
+      "accepted_windows": 854
+    },
+    {
+      "case": "vitaldb_case255",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3171",
+      "duration_s": 6496.8203125,
+      "accepted_windows": 1249
+    },
+    {
+      "case": "vitaldb_case256",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1804",
+      "duration_s": 14361.2265625,
+      "accepted_windows": 2669
+    },
+    {
+      "case": "vitaldb_case257",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2807",
+      "duration_s": 16159.59375,
+      "accepted_windows": 3050
+    },
+    {
+      "case": "vitaldb_case258",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:2254",
+      "duration_s": 9431.59375,
+      "accepted_windows": 1752
+    },
+    {
+      "case": "vitaldb_case260",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:363",
+      "duration_s": 4833.6328125,
+      "accepted_windows": 825
+    },
+    {
+      "case": "vitaldb_case261",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:4783",
+      "duration_s": 8960.46875,
+      "accepted_windows": 1620
+    },
+    {
+      "case": "vitaldb_case262",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4410",
+      "duration_s": 4709.28125,
+      "accepted_windows": 766
+    },
+    {
+      "case": "vitaldb_case263",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5802",
+      "duration_s": 9632.9453125,
+      "accepted_windows": 1691
+    },
+    {
+      "case": "vitaldb_case264",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:10",
+      "duration_s": 36525.203125,
+      "accepted_windows": 6495
+    },
+    {
+      "case": "vitaldb_case265",
+      "status": "quarantine",
+      "reasons": [
+        "global_quality_below_gate",
+        "bis_low_variance",
+        "bis_zero_fraction_above_gate",
+        "no_accepted_windows",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:3094",
+      "duration_s": 7412.75,
+      "accepted_windows": 0
+    },
+    {
+      "case": "vitaldb_case266",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:2747",
+      "duration_s": 17882.96875,
+      "accepted_windows": 3437
+    },
+    {
+      "case": "vitaldb_case267",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:484",
+      "duration_s": 4915.140625,
+      "accepted_windows": 835
+    },
+    {
+      "case": "vitaldb_case268",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4145",
+      "duration_s": 5862.0390625,
+      "accepted_windows": 1019
+    },
+    {
+      "case": "vitaldb_case269",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3421",
+      "duration_s": 11093.6171875,
+      "accepted_windows": 2083
+    },
+    {
+      "case": "vitaldb_case270",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2505",
+      "duration_s": 4814.4140625,
+      "accepted_windows": 797
+    },
+    {
+      "case": "vitaldb_case271",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5705",
+      "duration_s": 16445.015625,
+      "accepted_windows": 3136
+    },
+    {
+      "case": "vitaldb_case274",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:883",
+      "duration_s": 5655.90625,
+      "accepted_windows": 961
+    },
+    {
+      "case": "vitaldb_case275",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "global_quality_below_gate",
+        "bis_low_variance",
+        "bis_zero_fraction_above_gate",
+        "no_accepted_windows",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:1341",
+      "duration_s": 9972.046875,
+      "accepted_windows": 0
+    },
+    {
+      "case": "vitaldb_case276",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3972",
+      "duration_s": 6298.1875,
+      "accepted_windows": 1127
+    },
+    {
+      "case": "vitaldb_case278",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4360",
+      "duration_s": 6075.03125,
+      "accepted_windows": 1060
+    },
+    {
+      "case": "vitaldb_case279",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:4535",
+      "duration_s": 7708.8359375,
+      "accepted_windows": 1413
+    },
+    {
+      "case": "vitaldb_case280",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5985",
+      "duration_s": 32569.15625,
+      "accepted_windows": 6301
+    },
+    {
+      "case": "vitaldb_case281",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4689",
+      "duration_s": 11341.2265625,
+      "accepted_windows": 2023
+    },
+    {
+      "case": "vitaldb_case282",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:1607",
+      "duration_s": 11387.1875,
+      "accepted_windows": 2096
+    },
+    {
+      "case": "vitaldb_case283",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:4618",
+      "duration_s": 14371.6640625,
+      "accepted_windows": 2719
+    },
+    {
+      "case": "vitaldb_case284",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:1193",
+      "duration_s": 17141.1953125,
+      "accepted_windows": 3288
+    },
+    {
+      "case": "vitaldb_case285",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:4240",
+      "duration_s": 7349.984375,
+      "accepted_windows": 1338
+    },
+    {
+      "case": "vitaldb_case286",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:3385",
+      "duration_s": 13019.8046875,
+      "accepted_windows": 2438
+    },
+    {
+      "case": "vitaldb_case287",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1663",
+      "duration_s": 9542.4140625,
+      "accepted_windows": 1695
+    },
+    {
+      "case": "vitaldb_case288",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2593",
+      "duration_s": 4618.84375,
+      "accepted_windows": 795
+    },
+    {
+      "case": "vitaldb_case289",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4789",
+      "duration_s": 7563.9453125,
+      "accepted_windows": 1483
+    },
+    {
+      "case": "vitaldb_case290",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:514",
+      "duration_s": 13168.453125,
+      "accepted_windows": 2512
+    },
+    {
+      "case": "vitaldb_case291",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2967",
+      "duration_s": 4605.984375,
+      "accepted_windows": 750
+    },
+    {
+      "case": "vitaldb_case292",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4824",
+      "duration_s": 3890.8671875,
+      "accepted_windows": 610
+    },
+    {
+      "case": "vitaldb_case293",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:1885",
+      "duration_s": 12192.859375,
+      "accepted_windows": 2266
+    },
+    {
+      "case": "vitaldb_case294",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4386",
+      "duration_s": 11919.125,
+      "accepted_windows": 2200
+    },
+    {
+      "case": "vitaldb_case295",
+      "status": "quarantine",
+      "reasons": [
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5778",
+      "duration_s": 12472.3671875,
+      "accepted_windows": 2426
+    },
+    {
+      "case": "vitaldb_case296",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:4368",
+      "duration_s": 12952.2578125,
+      "accepted_windows": 2321
+    },
+    {
+      "case": "vitaldb_case297",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2044",
+      "duration_s": 11342.453125,
+      "accepted_windows": 2038
+    },
+    {
+      "case": "vitaldb_case298",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:2080",
+      "duration_s": 6465.2734375,
+      "accepted_windows": 1168
+    },
+    {
+      "case": "vitaldb_case299",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2808",
+      "duration_s": 4914.5546875,
+      "accepted_windows": 835
+    },
+    {
+      "case": "vitaldb_case300",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5680",
+      "duration_s": 9983.2421875,
+      "accepted_windows": 1803
+    },
+    {
+      "case": "vitaldb_case301",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1781",
+      "duration_s": 9860.3671875,
+      "accepted_windows": 1776
+    },
+    {
+      "case": "vitaldb_case302",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:557",
+      "duration_s": 7237.7890625,
+      "accepted_windows": 1256
+    },
+    {
+      "case": "vitaldb_case303",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4786",
+      "duration_s": 17612.375,
+      "accepted_windows": 3278
+    },
+    {
+      "case": "vitaldb_case304",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4584",
+      "duration_s": 14031.2265625,
+      "accepted_windows": 2612
+    },
+    {
+      "case": "vitaldb_case305",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:14",
+      "duration_s": 11520.7421875,
+      "accepted_windows": 2172
+    },
+    {
+      "case": "vitaldb_case306",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:51",
+      "duration_s": 20615.359375,
+      "accepted_windows": 4004
+    },
+    {
+      "case": "vitaldb_case307",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "global_quality_below_gate",
+        "bis_low_variance",
+        "bis_zero_fraction_above_gate",
+        "no_accepted_windows",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:2550",
+      "duration_s": 8240.3515625,
+      "accepted_windows": 0
+    },
+    {
+      "case": "vitaldb_case308",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:169",
+      "duration_s": 19490.4453125,
+      "accepted_windows": 3805
+    },
+    {
+      "case": "vitaldb_case309",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:539",
+      "duration_s": 10849.6953125,
+      "accepted_windows": 1998
+    },
+    {
+      "case": "vitaldb_case310",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3736",
+      "duration_s": 11771.6171875,
+      "accepted_windows": 2187
+    },
+    {
+      "case": "vitaldb_case311",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:1435",
+      "duration_s": 5984.15625,
+      "accepted_windows": 1083
+    },
+    {
+      "case": "vitaldb_case312",
+      "status": "quarantine",
+      "reasons": [
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3042",
+      "duration_s": 14824.6328125,
+      "accepted_windows": 2638
+    },
+    {
+      "case": "vitaldb_case313",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:4606",
+      "duration_s": 10393.4453125,
+      "accepted_windows": 1941
+    },
+    {
+      "case": "vitaldb_case314",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3717",
+      "duration_s": 15489.28125,
+      "accepted_windows": 2958
+    },
+    {
+      "case": "vitaldb_case315",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "global_quality_below_gate",
+        "bis_low_variance",
+        "bis_zero_fraction_above_gate",
+        "no_accepted_windows",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:463",
+      "duration_s": 4214.875,
+      "accepted_windows": 0
+    },
+    {
+      "case": "vitaldb_case316",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:150",
+      "duration_s": 5469.40625,
+      "accepted_windows": 1017
+    },
+    {
+      "case": "vitaldb_case317",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:781",
+      "duration_s": 20329.671875,
+      "accepted_windows": 4018
+    },
+    {
+      "case": "vitaldb_case318",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:3410",
+      "duration_s": 8704.46875,
+      "accepted_windows": 1514
+    },
+    {
+      "case": "vitaldb_case319",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate"
+      ],
+      "group_id": "vitaldb:subject:2895",
+      "duration_s": 7665.6328125,
+      "accepted_windows": 1283
+    },
+    {
+      "case": "vitaldb_case320",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:2023",
+      "duration_s": 9094.6484375,
+      "accepted_windows": 1438
+    },
+    {
+      "case": "vitaldb_case321",
+      "status": "quarantine",
+      "reasons": [
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5040",
+      "duration_s": 13952.90625,
+      "accepted_windows": 2749
+    },
+    {
+      "case": "vitaldb_case322",
+      "status": "include",
+      "reasons": [],
+      "group_id": "vitaldb:subject:411",
+      "duration_s": 14275.21875,
+      "accepted_windows": 2724
+    },
+    {
+      "case": "vitaldb_case323",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_window_fraction_below_gate"
+      ],
+      "group_id": "vitaldb:subject:5310",
+      "duration_s": 10535.15625,
+      "accepted_windows": 1630
+    },
+    {
+      "case": "vitaldb_case325",
+      "status": "quarantine",
+      "reasons": [
+        "nonfinite_gap_above_gate",
+        "bis_zero_fraction_above_gate",
+        "accepted_bis_zero_above_gate"
+      ],
+      "group_id": "vitaldb:subject:5939",
+      "duration_s": 10812.40625,
+      "accepted_windows": 1964
+    }
+  ]
+}

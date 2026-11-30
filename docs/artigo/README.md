@@ -31,13 +31,14 @@ TECTONIC_BIN=/caminho/para/tectonic scripts/build_tcc_article.sh
 
 O Tectonic resolve o ciclo LaTeX/BibTeX, mantém log e intermediários em
 `tmp/pdfs/tcc-build/`, atualiza `docs/artigo/tcc_brainsniffer.pdf`, rejeita referências
-indefinidas ou caixas `Overfull`, exige **no máximo 17 páginas** por padrão
+indefinidas ou caixas `Overfull`, exige **no máximo 15 páginas** por padrão
 (`TCC_MAX_PAGES` permite teto maior em experimentos) e valida a extração
 de texto com Poppler. A cópia para `docs/artigo/tcc_brainsniffer.pdf` ocorre somente
 depois desses gates; eles não substituem revisão visual ou científica.
 
 **O PDF não é regenerado automaticamente ao editar fontes/documentação.**
-Nesta rodada (21 set. 2026), o artigo fechou em **17 páginas A4**, referências
+Nesta rodada (21 set. 2026), o artigo fechou em **17 páginas A4** (o teto passou a
+15 em 6 nov. 2026), referências
 resolvidas, texto extraível e nenhum `Overfull`; os gates acima passaram. Não houve
 geração de figuras, alteração de métricas, treino ou teste do sistema. Logs:
 `tmp/pdfs/tcc-build/tcc_brainsniffer.log`. Há avisos não bloqueantes de Fontconfig,
@@ -92,3 +93,11 @@ O artigo não publica e-mail pessoal nem inventa orientador ou vínculo instituc
 As métricas do texto devem permanecer sincronizadas com os JSONs versionados em
 `reports/` e com os metadados de checkpoint em `models/`. Os gráficos são
 regenerados separadamente por `docs/artigo/generate_figures.py`.
+
+## Rodada final (29 nov. 2026)
+
+- Artigo: **15 páginas A4**, teto do regulamento, com todas as 28 referências resolvidas, texto extraível e zero `Overfull`.
+- Consolidado nos dois benchmarks congelados sem casos degenerados (`BIS=0` / eletrodo inativo): holdout Figshare (`5` casos, `5.523` janelas) e coorte VitalDB travada limpa (`15` participantes, `29.199` janelas).
+- Reintrodução completa do baseline espectral em **Random Forest** (14 atributos, 100 árvores) ao lado da CNN ativa e da CNN mista (`42` participantes VitalDB limpos), além das tabelas de configuração, holdout Figshare e EWMA causal (`tab:config`, `tab:figshare-baseline`, `tab:benchmarks`, `tab:ewma`, `tab:tcn`, `tab:mvp`) e figuras `fig:corpus` e `fig:pk`.
+- Tempo de processamento em CPU (`scripts/latency_benchmark.py` → `reports/latency_benchmark.json`): mediana `1,2 ms` e p95 `1,5 ms` por emissão (875× tempo real no caso 19).
+- Slides: `BrainSniffer - TCC.pptx`, com 17 slides principais e 5 anexos ocultos; roteiro sincronizado em `roteiro_apresentacao.md`.

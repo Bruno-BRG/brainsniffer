@@ -51,6 +51,11 @@ def signal_quality(signal: np.ndarray, config: PreprocessConfig) -> float:
     finite = np.isfinite(signal)
     if not finite.any():
         return 0.0
+    finite_values = signal[finite].astype(np.float64)
+    # Disconnected electrodes record ~0.3 uV thermal/ADC noise around a DC offset;
+    # real frontal EEG windows stay well above 0.5 uV AC std.
+    if finite_values.size > 1 and float(np.std(finite_values - np.mean(finite_values))) < 0.5:
+        return 0.0
     safe = np.nan_to_num(signal, nan=0.0, posinf=0.0, neginf=0.0)
     finite_fraction = float(finite.mean())
     saturation_fraction = float((np.abs(safe) >= config.clip_uv * 0.98).mean())

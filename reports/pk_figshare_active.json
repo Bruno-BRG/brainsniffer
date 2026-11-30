@@ -48,6 +48,7 @@
     "filter_order": 4,
     "amplitude_scale_uv": 50.0,
     "clip_uv": 100.0,
+    "winsor_uv": null,
     "causal": true,
     "label_offset_seconds": 0.0
   },
@@ -59,14 +60,15 @@
     "rmse": 11.084903614378268,
     "bias": 0.7891795120225444,
     "pearson_r": 0.7836897064578288,
+    "ccc": 0.7803597660603969,
     "stage_accuracy": 0.5850081477457904,
     "stage_macro_f1": 0.5484804424163702
   },
-  "pk": 0.7727122754281408,
+  "pk": 0.7727122754281407,
   "pk_bootstrap": {
     "mean": 0.7724866907079848,
     "lower_95": 0.6789096285631027,
-    "upper_95": 0.828368224125021
+    "upper_95": 0.8283682241250209
   },
   "bootstrap_samples": 1000,
   "bootstrap_seed": 42,

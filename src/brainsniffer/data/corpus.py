@@ -36,6 +36,10 @@ class CorpusQualityConfig:
     min_global_quality: float = 0.35
     min_bis_valid_fraction: float = 0.80
     min_window_quality: float = DEFAULT_MIN_SIGNAL_QUALITY
+    min_bis_std: float = 2.0
+    max_bis_zero_fraction: float = 0.10
+    max_accepted_bis_zero_fraction: float = 0.03
+    min_accepted_window_fraction: float = 0.80
     stride_seconds: float | None = None
 
     def validate(self) -> None:
@@ -49,6 +53,14 @@ class CorpusQualityConfig:
             raise ValueError("min_bis_valid_fraction deve estar entre 0 e 1")
         if not 0 <= self.min_window_quality <= 1:
             raise ValueError("min_window_quality deve estar entre 0 e 1")
+        if self.min_bis_std < 0:
+            raise ValueError("min_bis_std deve ser não negativo")
+        if not 0 <= self.max_bis_zero_fraction <= 1:
+            raise ValueError("max_bis_zero_fraction deve estar entre 0 e 1")
+        if not 0 <= self.max_accepted_bis_zero_fraction <= 1:
+            raise ValueError("max_accepted_bis_zero_fraction deve estar entre 0 e 1")
+        if not 0 <= self.min_accepted_window_fraction <= 1:
+            raise ValueError("min_accepted_window_fraction deve estar entre 0 e 1")
         if self.stride_seconds is not None and self.stride_seconds <= 0:
             raise ValueError("stride_seconds deve ser positivo")
 
@@ -139,12 +151,16 @@ def _bis_summary(bis: np.ndarray) -> dict[str, object]:
     finite = np.isfinite(values)
     valid = finite & (values >= 0) & (values <= 100)
     valid_values = values[valid]
+    zero_count = int((valid_values == 0).sum()) if valid_values.size else 0
     return {
         "sample_count": int(values.size),
         "nonfinite_count": int((~finite).sum()),
         "finite_fraction": float(finite.mean()) if values.size else 0.0,
         "valid_fraction": float(valid.mean()) if values.size else 0.0,
         "valid_count": int(valid.sum()),
+        "zero_count": zero_count,
+        "zero_fraction": float(zero_count / valid_values.size) if valid_values.size else 0.0,
+        "std": float(valid_values.std()) if valid_values.size else None,
         "raw_min": float(valid_values.min()) if valid_values.size else None,
         "raw_max": float(valid_values.max()) if valid_values.size else None,
         "stage_counts": {
@@ -168,6 +184,7 @@ def _window_summary(
     candidate_count = 0
     label_valid_count = 0
     accepted_count = 0
+    accepted_zero_count = 0
     scores: list[float] = []
     for start in starts:
         candidate_count += 1
@@ -175,13 +192,16 @@ def _window_summary(
         label_index = int(round(label_time / case.label_interval_seconds))
         if label_index < 0 or label_index >= case.bis.size:
             continue
-        if bis_stage(float(case.bis[label_index])) == "invalid":
+        label_value = float(case.bis[label_index])
+        if bis_stage(label_value) == "invalid":
             continue
         label_valid_count += 1
         score = signal_quality(case.eeg[start : start + window_samples], preprocess)
         scores.append(score)
         if score >= quality.min_window_quality:
             accepted_count += 1
+            if label_value == 0.0:
+                accepted_zero_count += 1
     score_array = np.asarray(scores, dtype=np.float64)
     return {
         "stride_seconds": float(stride_seconds),
@@ -191,6 +211,10 @@ def _window_summary(
         "accepted_windows": accepted_count,
         "accepted_fraction": (
             float(accepted_count / label_valid_count) if label_valid_count else 0.0
+        ),
+        "accepted_bis_zero_count": accepted_zero_count,
+        "accepted_bis_zero_fraction": (
+            float(accepted_zero_count / accepted_count) if accepted_count else 0.0
         ),
         "quality_min": _quantile(score_array, 0.0),
         "quality_p10": _quantile(score_array, 0.10),
@@ -267,8 +291,16 @@ def audit_corpus_case(
         reasons.append("global_quality_below_gate")
     if float(bis["valid_fraction"]) < quality.min_bis_valid_fraction:
         reasons.append("bis_valid_fraction_below_gate")
+    if bis["std"] is None or float(bis["std"]) < quality.min_bis_std:
+        reasons.append("bis_low_variance")
+    if float(bis["zero_fraction"]) > quality.max_bis_zero_fraction:
+        reasons.append("bis_zero_fraction_above_gate")
     if int(windows["accepted_windows"]) == 0:
         reasons.append("no_accepted_windows")
+    if float(windows["accepted_fraction"]) < quality.min_accepted_window_fraction:
+        reasons.append("accepted_window_fraction_below_gate")
+    if float(windows["accepted_bis_zero_fraction"]) > quality.max_accepted_bis_zero_fraction:
+        reasons.append("accepted_bis_zero_above_gate")
 
     record["exclusion_reasons"] = reasons
     record["quality_status"] = "include" if not reasons else "quarantine"
