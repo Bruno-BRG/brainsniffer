@@ -1,43 +1,262 @@
 # Roteiro da defesa — BrainSniffer
 
-**Meta de ensaio: 18:00 · teto: 20:00.** São 17 slides de apresentação, contando capa e agradecimento; cinco anexos ficam depois do encerramento. Os tempos abaixo são orçamentos com pausas e transições, não tempo medido. Use as notas como guia, não como texto para ler.
+**Teto: 20 min.** São 20 slides visíveis: 16 de conteúdo, o agradecimento (17) e 3 de referências (18 a 20), que fecham a apresentação. Os slides 21 e 22 estão ocultos (benchmarks e EEG na anestesia) e só entram se a banca pedir.
 
-| Slide | Ponto principal | Tempo | Acumulado |
+**Atenção ao tempo:** lido inteiro, a 150 palavras por minuto, o roteiro dá cerca de **20:00** — no limite. Não leia as falas palavra por palavra: fale a ideia-chave e os números em negrito. Ponto de controle: se passar de **17:00 no fim do slide 14**, resuma o 15 em duas frases e o 16 só nos três itens.
+
+O texto de cada slide é uma fala possível, escrita para ser dita em voz alta. Não decore palavra por palavra: guarde a **ideia-chave** e os números em negrito.
+
+| Slide | Assunto | Tempo | Acumulado |
 |---|---|---:|---:|
-| 1 | Capa | 0:20 | 0:20 |
-| 2 | Identificação e orientação | 0:20 | 0:40 |
-| 3 | Problema: estimar um rótulo e evitar vazamento | 1:00 | 1:40 |
-| 4 | Perguntas e métricas | 0:55 | 2:35 |
-| 5 | Objetivos e evidências | 0:45 | 3:20 |
-| 6 | O que o BIS mede — e o que não mede | 0:55 | 4:15 |
-| 7 | Fontes, partição e coorte travada | 1:20 | 5:35 |
-| 8 | Pipeline e alinhamento temporal | 1:25 | 7:00 |
-| 9 | CNN e dois checkpoints | 1:05 | 8:05 |
-| 10 | Figshare: CNN vs. Random Forest espectral | 1:35 | 9:40 |
-| 11 | VitalDB limpo: perda de transporte entre fontes | 1:15 | 10:55 |
-| 12 | Gates anti-BIS=0 e coorte travada limpa | 1:30 | 12:25 |
-| 13 | Qualidade e paridade do replay causal | 1:25 | 13:50 |
-| 14 | EWMA e comparação com a literatura | 1:35 | 15:25 |
-| 15 | MVP e custo em CPU | 1:15 | 16:40 |
-| 16 | Conclusão e limites | 1:10 | 17:50 |
-| 17 | Agradecimento | 0:10 | 18:00 |
+| 1 | Capa | 0:14 | 0:14 |
+| 2 | Identificação | 0:15 | 0:29 |
+| 3 | Por que estimar o BIS | 1:43 | 2:12 |
+| 4 | Três perguntas de pesquisa | 1:21 | 3:33 |
+| 5 | Objetivos e evidências | 0:48 | 4:21 |
+| 6 | O índice BIS | 1:08 | 5:29 |
+| 7 | Dados: Figshare e VitalDB | 0:50 | 6:19 |
+| 8 | Pré-processamento e alinhamento | 1:21 | 7:40 |
+| 9 | A rede | 0:48 | 8:28 |
+| 10 | Resultado Figshare: CNN vs. RF | 1:46 | 10:14 |
+| 11 | Resultado VitalDB: troca de fonte | 1:18 | 11:32 |
+| 12 | Gates e quarentena | 1:44 | 13:16 |
+| 13 | Offline vs. replay | 1:49 | 15:05 |
+| 14 | Literatura e EWMA | 1:56 | 17:01 |
+| 15 | MVP e tempo em CPU | 1:20 | 18:21 |
+| 16 | Conclusão | 1:32 | 19:53 |
+| 17 | Obrigado | 0:07 | 20:00 |
+| 18–20 | Referências | 0:10 | 20:10 |
 
-## Guia de fala
+Tempos calculados pelo número de palavras de cada fala (150 por minuto, mais 5 s de transição).
 
-**1–3 · Abertura.** Sou Bruno Rocha Guimarães, do curso de Ciência da Computação da Unijorge, com orientação de Igor Gonzales Pimenta. O BrainSniffer estima o rótulo de referência BIS a partir de EEG frontal. O problema metodológico: janelas da mesma cirurgia se parecem; se elas cruzarem treino e teste, a avaliação pode parecer melhor do que realmente é.
+No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer de 27/10. Isso é só para você: nos slides não há marcação; o ponto é mostrado pelo conteúdo. O mapa completo está no fim do arquivo.
+---
 
-**4–6 · Perguntas e escopo.** Quanto erro a CNN tem em casos não vistos frente a um baseline Random Forest? Em que faixa ela fica frente à literatura? O resultado se mantém em outra fonte? MAE mede erro em pontos BIS; Pₖ mede ordenação, não concordância. BIS é referência do monitor, não medida direta de consciência. Dez pontos são uma régua descritiva inspirada em estudos de comparação de montagens, não um limite de aceitação clínica.
+## 1 · Capa (0:15)
 
-**7 · Dados.** Figshare: grupo por gravação, sem identificador de participante (23 elegíveis, caso 24 em quarentena por escala). VitalDB: grupo por participante (`subject_id`). Os dois benchmarks congelados são os 5 casos Figshare e os 15 participantes novos e limpos da coorte VitalDB travada (29.199 janelas), mantidos totalmente fora do ajuste do modelo misto.
+> Bom dia. Vou apresentar o BrainSniffer: uma rede neural convolucional compacta e causal que estima o índice BIS a partir do EEG frontal.
 
-**8–9 · Método.** A entrada é uma janela de cinco segundos (640 amostras a 128 Hz), com filtro causal e rejeição de sinal plano (< 0,5 µV AC). Se a janela começa em t, o alvo é o BIS de t, mas a saída só existe em t+5 s. A CNN ativa e o Random Forest (100 árvores, 14 atributos Welch) veem apenas os 13 casos de treino Figshare; a CNN mista parte de 60 grupos limpos (18 Figshare + 42 VitalDB, split 36/12/12).
+## 2 · Identificação (0:20)
 
-**10 · Random Forest espectral (Figshare).** Nsugbe e Connelly (2022) motivaram o uso de atributos espectrais no mesmo corpus, usando LDA. O nosso controle é um Random Forest contínuo próprio com 14 atributos na mesma partição da CNN ativa: MAE 8,86 no Random Forest contra 7,03 na CNN (Δ −1,84, IC 95% −2,37 a −0,66) e Pₖ 0,722 contra 0,773 (Δ +0,051). A leitura é exploratória (5 casos, 5.523 janelas), justificando o aprendizado temporal sobre as bandas espectrais.
+> Meu nome é Bruno Rocha Guimarães, sou do curso de Ciência da Computação da Unijorge, e meu orientador é o professor Igor Gonzales Pimenta.
 
-**11–12 · Transporte e gates anti-BIS=0.** Na coorte VitalDB travada limpa (15 participantes, 29.199 janelas), ambos os modelos treinados só no Figshare perdem desempenho: o Random Forest vai a MAE 10,29 e Pₖ 0,529 (IC inclui acaso 0,5), e a CNN ativa vai a MAE 7,64 e Pₖ 0,597. A CNN mista (que viu 42 participantes VitalDB limpos) reduz o MAE para 6,24 (5,62 no EWMA span 5; Pₖ 0,689), melhorando 12 de 15 casos (p_Wilcoxon = 0,0015). Os gates endurecidos descartaram 114/140 candidatos no lote 2 e 10/17 no lote 1 (entre eles casos com 100% de BIS=0 e ruído de eletrodo desconectado), impedindo atalhos espúrios.
+## 3 · Por que estimar a referência BIS? (1:30)
 
-**13 · Replay fail-closed.** No Figshare, as predições em replay coincidem numericamente com o offline (diferença máxima 1,5×10⁻⁵ em 5.523 janelas). Nos 15 casos limpos do VitalDB, o replay fail-closed cobre 99,95% das janelas (29.185 / 29.199) com MAE idêntico ao offline (7,64 no ativo e 6,24 no misto) e diferenças locais (máx. 5,4 e 2,3 pontos) apenas ao reiniciar o filtro após lacunas curtas (< 2 s).
+**Ideia-chave:** a dose de anestesia precisa ser medida; o monitor que faz isso é fechado; e avaliar um modelo de forma errada engana.
 
-**14 · Literatura.** No Figshare, Sukriti et al. (2026) reportam MAE 6,03 ± 0,38 após suavização com um TCN-BiLSTM de 1,07M parâmetros não causal (45–95 s de idade média). Aqui, com 0,15M parâmetros e cadeia causal, a CNN mista atinge 6,29 com EWMA span 5 pós-hoc (10 s de idade média) e 6,01 no span 10 (22,5 s), enquanto o Random Forest vai a 7,86 e 7,56. Protocolos e causalidade diferem: não é ranking.
+> Na anestesia geral, o paciente precisa estar inconsciente o suficiente para não acordar durante a cirurgia, mas sem receber anestésico demais. Errar para menos pode levar a um paciente que desperta no meio da operação; errar para mais significa mais fármaco do que o necessário.
+>
+> Para acompanhar isso, o anestesista olha a atividade elétrica do cérebro, o EEG, captada por um sensor na testa. O monitor mais usado para isso é o BIS, que transforma esse EEG em um número de 0 a 100: perto de 100 é acordado, perto de 0 é sono anestésico muito profundo. Vou detalhar o BIS daqui a pouco.
+>
+> O problema é que o BIS é proprietário: a fórmula que calcula esse número não é publicada. Então a pergunta deste trabalho é: dá para construir um modelo aberto que, olhando só o EEG, chegue no mesmo número que o monitor mostraria?
+>
+> Tem um terceiro ponto, que é metodológico. O EEG é cortado em janelas de poucos segundos, e janelas vizinhas da mesma cirurgia são quase iguais. Se eu sorteio janelas ao acaso para treino e teste, o modelo vê no teste pedaços quase idênticos aos que já viu no treino. O resultado parece ótimo, mas mede memória, não generalização. Por isso, aqui, cada cirurgia inteira fica só no treino ou só no teste.
+>
+> A lacuna, então, é essa: um estimador pequeno, que funcione em tempo real, avaliado separando por caso e testado em mais de uma base de dados.
 
-**15–17 · Fechamento.** O MVP é CLI reproduzível com replay em CPU: p95 de 1,5 ms por emissão em 1 thread (875× tempo real no caso 19), sem aquisição ao vivo nem atraso de janela/EWMA nessa conta. Limites: retrospectivo, 5 casos Figshare, semente única, EWMA pós-hoc e dependência do rótulo BIS. Agradeça e pare antes dos anexos.
+## 4 · Três perguntas de pesquisa (1:20) [pré-banca: variabilidade do monitor]
+
+**Ideia-chave:** erro, comparação com a literatura, troca de base.
+
+> O trabalho responde três perguntas.
+>
+> Primeira: uma rede convolucional pequena, avaliada com casos que ela nunca viu, consegue errar menos de 10 pontos na escala do BIS? E por que 10 pontos? Porque é o limite usado em estudos que comparam o próprio monitor BIS com ele mesmo, em montagens de eletrodo diferentes — Dahaba, Shiraishi e Harada, que estão na fonte do slide. É o limite que esses estudos usam para dizer que duas leituras do monitor concordam. Uso como régua descritiva, não como critério clínico, e não afirmo que o modelo atinge a variabilidade do monitor.
+>
+> Segunda: ela fica na mesma ordem de grandeza de um modelo publicado cerca de 7 vezes maior, mantendo a possibilidade de rodar ao vivo?
+>
+> Terceira: o resultado se mantém quando troco de base de dados, do Figshare para o VitalDB?
+>
+> Duas métricas foram fixadas antes dos experimentos. O **MAE**, que é o erro médio em pontos de BIS. E o **Pₖ**, que mede se o modelo coloca as janelas na ordem certa — se, quando o paciente está mais profundo, a estimativa também desce. Pₖ de 0,5 é acaso; 1 é ordenação perfeita.
+
+## 5 · Objetivos e evidências (1:00) [pré-banca: objetivos específicos]
+
+**Ideia-chave:** cinco objetivos, cada um com sua evidência. Diga os cinco em uma frase cada; não leia os números todos.
+
+> A pré-banca pediu que os objetivos específicos ficassem explícitos, então aqui estão os cinco, cada um ligado a uma evidência.
+>
+> Primeiro, montar uma cadeia causal — filtro, rede e suavização — que rode em CPU. Segundo, medir erro e ordenação em casos do Figshare que o modelo nunca viu. Terceiro, comparar, em ordem de grandeza, com o modelo TCN-BiLSTM da literatura. Quarto, medir quanto se perde ao trocar de base, usando dois modelos treinados. E quinto, verificar se o modo ao vivo, o replay, reproduz a avaliação offline, com o alinhamento no tempo explícito.
+>
+> À direita estão as evidências de cada um; vou detalhar todas nos resultados.
+
+## 6 · O índice BIS (1:15)
+
+**Ideia-chave:** o que os números significam e por que o BIS é um rótulo, não a verdade.
+
+> Agora o BIS em mais detalhe. A escala vai de 0 a 100. De 80 a 100, o paciente está acordado. De 60 a 80, sedado. De **40 a 60** é a faixa típica de anestesia geral, que é onde se quer manter o paciente na cirurgia. Abaixo de 40, a hipnose é profunda; no extremo, o EEG fica plano e o BIS vai a zero.
+>
+> Quatro cuidados. Primeiro, ele é proprietário: combina características do sinal por uma regra que não é publicada. Segundo, ele pode ser enganado: atividade muscular, bloqueador neuromuscular e alguns fármacos, como a cetamina, alteram a leitura. Terceiro, ele já chega suavizado e com atraso, porque o próprio monitor demora para calcular — isso vai justificar a suavização que uso adiante.
+>
+> E quarto, o mais importante: o que eu estimo é o número que o monitor mostraria. Não estou medindo consciência nem efeito do fármaco diretamente. O BIS é o meu rótulo de referência.
+
+## 7 · Dados (1:15)
+
+**Ideia-chave:** duas bases públicas, e nenhum caso cruza treino e teste.
+
+> Usei duas bases públicas. O Figshare tem 24 cirurgias com EEG frontal e BIS a cada 5 segundos, mas não identifica o paciente — então ali separo por gravação. O VitalDB é uma base grande de cirurgias em Seul, com BIS a cada segundo e identificação do paciente; então separo por paciente, e reoperações da mesma pessoa ficam juntas.
+>
+> No total foram 101 arquivos. Depois dos filtros de qualidade, sobraram **80 casos limpos**, e o corpus tem cerca de 145 mil janelas.
+>
+> A regra é simples: nenhum caso aparece em mais de um conjunto. E 15 pacientes do VitalDB ficaram travados desde o início, fora de qualquer ajuste, só para o teste final.
+
+## 8 · Pré-processamento e alinhamento (1:30) [pré-banca: critérios de qualidade e alinhamento temporal]
+
+**Ideia-chave:** do sinal bruto até a janela de 5 s, usando só passado; e quando a estimativa sai em relação ao alvo.
+
+> Este é o caminho do sinal. Entra um canal de EEG frontal. Primeiro passam os filtros de qualidade, que chamo de gates: eles descartam trechos com muitas falhas, sinal plano — que indica eletrodo solto — ou BIS zerado. Depois vem um filtro de frequência de 0,5 a 45 hertz, com remoção do ruído da rede elétrica. Ajusto a amplitude e corto em janelas de **5 segundos**, que dão 640 amostras.
+>
+> O ponto central é que tudo é **causal**: o filtro usa só o passado e o presente, nunca o futuro. É isso que permite rodar o mesmo código ao vivo, numa cirurgia, e não só em análise posterior.
+>
+> A pré-banca pediu que eu deixasse claro o alinhamento no tempo, então: uma janela cobre de **t** até **t + 5 segundos**. O alvo é o BIS registrado no instante **t**, o início da janela. Mas a estimativa só pode sair em **t + 5**, quando a janela termina. Ou seja: na hora em que o número aparece, a referência que ele estima já tem 5 segundos de idade — além do atraso que o próprio monitor BIS já tem.
+
+## 9 · A rede (1:00)
+
+**Ideia-chave:** uma CNN pequena: 5 s de EEG entram, um número de BIS sai.
+
+> A rede é uma CNN de uma dimensão. Ela recebe os 5 segundos de EEG e passa por quatro blocos convolucionais, que aprendem padrões no sinal — por exemplo, o aumento das ondas lentas quando a anestesia aprofunda. No fim, a saída é um único número entre 0 e 100: o BIS estimado para aquela janela.
+>
+> O modelo tem cerca de **150 mil parâmetros**, o que é pequeno para uma rede neural e permite rodar em um processador comum, sem GPU.
+>
+> Treinei duas versões. A **ativa** só viu dados do Figshare. A **mista** foi treinada com Figshare e VitalDB juntos — sem nunca ver os 15 pacientes travados.
+
+## 10 · Resultado Figshare: CNN vs. Random Forest (1:50) [pré-banca: comparação entre modelos e Pearson]
+
+**Ideia-chave:** a CNN erra menos e ordena melhor que um modelo clássico.
+
+> Para saber se a rede vale a pena, comparo com um modelo clássico: um Random Forest que usa 14 características de frequência do EEG. A ideia de usar esse tipo de característica nessa base vem de Nsugbe e Connelly, de 2022. O Random Forest é meu, treinado com exatamente a mesma divisão de casos.
+>
+> Nos 5 casos de teste do Figshare, a CNN erra em média **7,03 pontos**, contra **8,86** do Random Forest. No Pₖ, a CNN tem **0,773** contra **0,722**: as duas ordenam melhor que o acaso, mas a CNN ordena melhor.
+>
+> Como comparei os dois modelos: os dois são avaliados nos mesmos casos e na mesma escala de 0 a 100 do BIS, e comparo de forma pareada, sorteando casos inteiros no bootstrap. A diferença de erro é de **1,84 ponto** a favor da CNN, com intervalo de 0,66 a 2,37; na ordenação, **+0,051** de Pₖ, com intervalo de 0,012 a 0,081. Os dois intervalos não cruzam o zero.
+>
+> O cartão da esquerda mostra como comparei; o da direita, as diferenças. O Pearson aparece ali como métrica secundária: 0,784 contra 0,667. Ele mede se as curvas sobem e descem juntas, não se os valores batem na escala. A referência dele é zero — sem relação —, diferente do Pₖ, em que o acaso é 0,5. Por isso a concordância eu meço pelo MAE.
+>
+> Respondo assim a primeira pergunta: o erro fica abaixo da régua de 10 pontos. Mas com cautela: são só 5 casos de teste, então é uma leitura exploratória.
+
+## 11 · Resultado VitalDB: troca de fonte (1:15)
+
+**Ideia-chave:** a CNN transfere o erro (+0,61 ponto), mas a ordenação cai; o Random Forest não transfere.
+
+> A terceira pergunta era se isso se mantém em outra base. A resposta é: em parte.
+>
+> A CNN ativa, treinada só no Figshare, vai de **7,03** para **7,64** pontos de erro no VitalDB: só **0,61 ponto** a mais, numa escala de 0 a 100, e continua abaixo da régua de 10. Nesse sentido, o erro transfere. O que cai é a ordenação: o Pₖ vai de 0,773 para **0,597**, ainda acima do acaso, mas bem mais perto dele.
+>
+> O modelo clássico não transfere: o Random Forest passa da régua, com erro de **10,29**, e o Pₖ dele, 0,529, fica no nível do acaso.
+>
+> Quando uso a rede mista, que conhece a base VitalDB — mas não esses pacientes —, o erro desce para **6,24** e o Pₖ sobe para 0,689. Ela melhora **12 dos 15** pacientes.
+>
+> A leitura precisa ser proporcional: isso mostra que a rede mista se adaptou a esta fonte, o VitalDB. Não mostra que ela generaliza para um terceiro hospital ou equipamento — isso eu não testei. O que fica claro é que avaliar em uma base só não basta.
+
+## 12 · Gates e coorte limpa (1:15) [pré-banca: impacto dos casos VitalDB reprovados]
+
+**Ideia-chave:** os filtros de qualidade impediram que o modelo "acertasse" por um atalho — e o resultado vale só para casos que passam neles.
+
+> Esse resultado só vale porque a coorte está limpa. No VitalDB apareceram gravações com BIS zerado o tempo todo e eletrodo desconectado — por exemplo, os casos 39, 86, 120, 123 e 131, com 100% de BIS igual a zero e ruído de 0,3 microvolt. Isso é perigoso: o modelo pode aprender a reconhecer "sinal ruim" e chutar zero, e parecer bom sem entender anestesia nenhuma.
+>
+> Por isso os gates foram aplicados antes de qualquer treino: das **62** gravações do pool de desenvolvimento do VitalDB, **20** ficaram em quarentena.
+>
+> O que é a quarentena, no cartão da esquerda: é a gravação que reprovou nos gates — por exemplo, mais de 10% de BIS zerado, lacuna maior que 2 segundos ou sinal plano. Ela não entra em treino, validação nem teste, mas não some: fica registrada no manifesto, com o critério que falhou, para qualquer um auditar.
+>
+> Por que retirar, no cartão da direita: com o eletrodo solto, o monitor registra BIS zero. Então, nesses casos, não existe uma referência válida contra a qual medir o erro. E, se eles ficassem, o modelo poderia aprender o atalho "sinal ruim, BIS zero". Sobraram 42 gravações para desenvolvimento, e os 15 de teste passaram pelos mesmos filtros.
+>
+> Na coorte que sobrou, a rede mista fica com erro de 6,24 — e **5,62** depois da suavização, que explico no slide 14. Vale o cuidado: isso vale para casos que passaram nesses filtros, da mesma base; não prova que funcione em qualquer hospital.
+
+## 13 · Offline vs. replay (1:20) [pré-banca: diferença entre offline e replay causal]
+
+**Ideia-chave:** a fala segue as duas colunas do slide, passo a passo. Os números embaixo só confirmam que os dois modos dão o mesmo resultado.
+
+> Aqui está a diferença entre os dois modos de executar o modelo. Começo pela coluna da esquerda.
+>
+> **Offline** é como avalio o modelo. Um: a gravação inteira já está disponível. Dois: aplico o filtro causal no caso todo. Três: corto em janelas de 5 segundos, com passo de 5 segundos. Quatro: passo todas as janelas pela rede de uma vez. É o jeito normal de medir erro, mas não é assim que o sistema funcionaria numa cirurgia, porque numa cirurgia o sinal ainda não existe inteiro.
+>
+> **Replay** é a simulação do uso ao vivo, na coluna da direita. Um: o sinal chega em blocos de 5 segundos, na ordem do tempo. Dois: o filtro guarda o estado de um bloco para o outro, e o sistema só conhece o que já chegou — nada do futuro. Três: a estimativa sai em t + 5, quando a janela termina, como mostrei no slide 8. Quatro: se chega um bloco com sinal inválido, ele descarta, reinicia o filtro e não emite nada. É o que chamo de fail-closed: na dúvida, fica calado em vez de mostrar um número errado.
+>
+> E a pergunta é: o que medi offline vale para o ao vivo? Na faixa de baixo está a resposta. No Figshare, o replay reproduz o offline em 100% das janelas, com diferença máxima de 1,5 vezes 10 elevado a menos 5 — praticamente zero. No VitalDB, cobre 99,95% das janelas com o mesmo erro médio. As poucas diferenças aparecem só quando o filtro reinicia depois de uma falha curta de sinal.
+
+## 14 · Comparação com a literatura e EWMA (1:55) [pré-banca: diferenças de protocolo e causalidade]
+
+**Ideia-chave:** mesma ordem de grandeza de um modelo 7× maior — mas não é ranking.
+
+> A segunda pergunta era a comparação com a literatura. O trabalho mais próximo é o de Sukriti e colegas, de 2026, na mesma base Figshare: uma rede TCN-BiLSTM com cerca de 1 milhão de parâmetros, que chega a erro de **6,03**.
+>
+> Para comparar no mesmo formato, apliquei a mesma suavização que eles usam, a **EWMA**, média móvel exponencial. É um filtro simples sobre as estimativas: cada nova saída é uma mistura da estimativa atual com a saída anterior, dando mais peso ao que é recente. Isso reduz as oscilações de uma janela para outra. E ela é causal: só usa estimativas passadas, então funciona igual no offline e ao vivo.
+>
+> O preço da suavização é atraso. Como ela mistura estimativas antigas, a saída representa, em média, um momento um pouco anterior. Nesta pipeline, com span 5 e uma estimativa a cada 5 segundos, essa idade média é de **10 segundos**. No TCN-BiLSTM, o fator escolhido leva a **45 a 95 segundos**. Esse atraso aparece em qualquer pipeline que use o filtro, offline ou ao vivo, e soma-se aos 5 segundos da janela. Com essa suavização, a minha rede fica em **6,29**.
+>
+> Os números ficam próximos, mas a diferença está nas outras linhas da tabela: meu modelo é cerca de 7 vezes menor e é causal, com 10 segundos de atraso médio da suavização. O modelo deles usa informação do futuro e tem de 45 a 95 segundos — não daria para rodar ao vivo daquele jeito.
+>
+> Dois cuidados: os protocolos são diferentes, então isso não é um ranking; e escolhi o tamanho da suavização depois de ver os resultados, o que precisa ser confirmado em dados novos.
+
+## 15 · MVP e tempo em CPU (1:05) [pré-banca: requisitos, módulos, reprodução e tempo de processamento]
+
+**Ideia-chave:** à esquerda, o que o sistema faz — cada requisito virou um módulo do código. À direita, quanto custa rodar: quase nada.
+
+> O MVP é uma ferramenta de linha de comando. À esquerda está o que ela faz, e cada requisito virou um módulo do código. O módulo **data** lê as gravações, aplica os gates e separa por caso. O **preprocess** filtra o sinal usando só o passado. O **nets/training** estima o BIS, com a CNN e com o Random Forest. O **metrics** calcula MAE, Pₖ e os intervalos de confiança. E o **realtime** roda o replay: se o sinal fica ruim, ele não emite.
+>
+> À direita, quanto custa rodar isso. Numa máquina comum, com um único núcleo e sem placa de vídeo, o sistema faz uma estimativa nova a cada segundo. Cada estimativa leva **1,2 milissegundo** no típico e 1,5 nos 5% mais lentos. Ou seja, usa só **0,15%** de cada segundo; o resto fica livre. Uma cirurgia inteira de 72 minutos é processada em 5 segundos.
+>
+> Embaixo, o cuidado: esse tempo é só o software. Não conta a aquisição do sinal, a tela nem os 5 segundos de espera da janela. E tudo se reproduz a partir do repositório, com uv sync e a linha de comando.
+
+## 16 · Conclusão (1:20)
+
+**Ideia-chave:** três entregas, uma contribuição, limites claros.
+
+> Para fechar, três respostas.
+>
+> Um: a rede aproxima o BIS, com erro de 7 pontos contra quase 9 do modelo clássico, e ordena os momentos da cirurgia acima do acaso.
+>
+> Dois: ela é competitiva, em ordem de grandeza, com um modelo publicado este ano e 7 vezes maior. Com a suavização, chega a **6,29** contra **6,03** do TCN-BiLSTM, mantendo a cadeia causal: a suavização tem 10 segundos de idade média, contra 45 a 95 do outro modelo, que não é causal. E roda em CPU, a 1,5 milissegundo por estimativa. É comparação de ordem de grandeza, não ranking, porque os protocolos diferem.
+>
+> Três: a transferência entre bases é parcial. A CNN mantém o erro — só 0,61 ponto a mais no VitalDB —, mas ordena pior; o modelo clássico cai ao acaso. Treinar com as duas fontes recupera a ordenação e melhora 12 dos 15 pacientes, o que mostra que testar em outra fonte é necessário.
+>
+> A contribuição é uma cadeia compacta, causal e auditável para testar hipóteses — **não é um sistema clínico**. Os limites: é um estudo retrospectivo, com só 5 casos de teste no Figshare; o alvo é o próprio BIS, com as limitações dele; e a suavização foi escolhida depois dos resultados. O próximo passo é testar numa coorte travada de outra fonte.
+
+## 17 · Obrigado (0:15)
+
+> Obrigado. Fico à disposição para perguntas.
+
+## 18–20 · Referências (0:10)
+
+**Última coisa da apresentação.** Não leia: passe as três páginas rapidamente, ou deixe parado enquanto a banca se organiza para a arguição.
+
+> Aqui estão as referências.
+
+**Depois daqui, só se a banca pedir.** Os slides ocultos (21 e 22) são os benchmarks e o EEG em cada faixa do BIS.
+
+---
+
+## Mapa da pré-banca (parecer de 27/10/2026, prof. Nirton)
+
+| Pedido do parecer | Onde aparece na apresentação |
+|---|---|
+| Explicitar os objetivos específicos | Slide 5 — diga os cinco |
+| Diferença entre offline e replay causal | Slide 13 (e os blocos de 5 s no slide 8) |
+| Alinhamento temporal entre entrada, alvo e emissão | Slide 8 — "alvo em t, emissão em t + 5" |
+| Critérios de qualidade | Slide 8 (gates) e slide 12 |
+| Impacto dos casos VitalDB que não atendem aos critérios | Slide 12 |
+| Comparação com a literatura considerando protocolo e causalidade | Slide 14 |
+| Conclusões sobre exposição ao domínio proporcionais às evidências | Slides 11, 12 e 16 — "adaptação à fonte, não generalização" |
+| Requisitos e módulos do MVP | Slide 15 |
+| Reprodução e tempo de processamento | Slide 15 |
+| Comparação entre modelos (estatística) | Slide 10 — diferença pareada com IC (MAE e Pₖ) |
+| Referência nula de Pearson | Slide 10 — linha do Pearson (nulo r = 0) |
+| Variabilidade do monitor | Slide 4 — régua de 10 pontos, com as fontes |
+
+**Pedidos que não estão em nenhum slide — tenha a resposta pronta:**
+
+- **"Você atinge a variabilidade do monitor?"** Não afirmo isso. Os 10 pontos são uma régua de leitura, inspirada em estudos que comparam montagens do BIS, não um limite de aceitação clínica.
+- **"Qual é o desenho do estudo?"** Estudo retrospectivo e observacional de avaliação de modelos, sem intervenção clínica e sem planejamento fatorial: modelos fixos avaliados, sem retreino, em dois conjuntos de teste congelados.
+- **"E o Pearson?"** O Pearson é métrica secundária e mede associação linear, não concordância. A referência nula dele é r = 0, diferente do Pₖ, cujo acaso é 0,5. Para concordância uso o MAE.
+- **"E a declaração de uso de IA?"** Está no artigo, depois das referências.
+- **"O artigo diz que as três perguntas foram respondidas afirmativamente, mas o desempenho cai no VitalDB."** Responda em duas partes, sem negar a queda:
+  > "A terceira pergunta tem duas partes. Para a CNN treinada só no Figshare, o erro transfere: sobe 0,61 ponto, fica abaixo da régua de 10 e continua 2,65 pontos melhor que o Random Forest, com IC de −3,14 a −2,15. A ordenação cai em parte: o Pₖ vai de 0,773 para 0,597. O Random Forest não transfere. Na Discussão eu destaquei a CNN mista porque ela mostra que adaptar com dados limpos recupera a ordenação, mas isso é adaptação à fonte, não generalização, como a Seção 3 e o fim da 4.1 dizem. A frase da Discussão ficou mais forte do que devia; o resultado completo está na 4.1."
+- **"O replay roda a cada 1 s ou a cada 5 s?"** A paridade com o offline foi medida em blocos de 5 s, no mesmo passo do BIS do Figshare. A latência de 1,5 ms foi medida com atualização a cada 1 s (Seção 4.4). Rodar o replay a 1 s na grade do VitalDB é um próximo passo citado no artigo.
+
+## Termos que a banca pode perguntar
+
+- **Causal:** só usa o passado e o presente do sinal, nunca o futuro. É o que permite rodar ao vivo.
+- **Vazamento:** quando dados quase iguais aparecem no treino e no teste e deixam o resultado otimista. A solução usada aqui é separar por caso.
+- **MAE:** erro absoluto médio, em pontos de BIS.
+- **Pₖ:** probabilidade de o modelo ordenar corretamente dois momentos com BIS diferente. 0,5 é acaso.
+- **EWMA:** média móvel exponencial; suaviza a saída dando mais peso ao recente.
+- **Fail-closed:** com sinal ruim, o sistema não emite estimativa.
+- **Ativo × misto:** o ativo foi treinado só com Figshare; o misto, com Figshare e VitalDB, sem os 15 pacientes de teste.
