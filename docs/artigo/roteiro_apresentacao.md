@@ -103,7 +103,7 @@ No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer
 
 **Ideia-chave:** do sinal bruto até a janela de 5 s, usando só passado; e quando a estimativa sai em relação ao alvo.
 
-> Este é o caminho do sinal. Entra um canal de EEG frontal. Primeiro passam os gates, no cartão da esquerda: saem o EEG com falhas ou buraco de mais de 2 segundos, o sinal **plano** de eletrodo solto e o BIS zerado ou parado. Depois vem um filtro de frequência de 0,5 a 45 hertz, com remoção do ruído da rede elétrica. Ajusto a amplitude e corto em janelas de **5 segundos**, que dão 640 amostras.
+> Este é o caminho do sinal. Entra um canal de EEG frontal. Primeiro passam os gates, no cartão da esquerda: saem o EEG com amostras ausentes ou buraco de mais de 2 segundos, o sinal **plano** de eletrodo solto e o BIS zerado ou parado. Depois vem um filtro de frequência de 0,5 a 45 hertz, com remoção do ruído da rede elétrica. Ajusto a amplitude e corto em janelas de **5 segundos**, que dão 640 amostras.
 >
 > O ponto central é que tudo é **causal**: o filtro usa só o passado e o presente, nunca o futuro. É isso que permite rodar o mesmo código ao vivo, numa cirurgia, e não só em análise posterior.
 >
@@ -256,7 +256,7 @@ No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer
 - **"E a declaração de uso de IA?"** Está no artigo, depois das referências.
 - **"O artigo diz que as três perguntas foram respondidas afirmativamente, mas o desempenho cai no VitalDB."** Responda em duas partes, sem negar a queda:
   > "A terceira pergunta tem duas partes. Para a CNN treinada só no Figshare, o erro transfere: sobe 0,61 ponto, fica abaixo da régua de 10 e continua 2,65 pontos melhor que o Random Forest, com IC de −3,14 a −2,15. A ordenação cai em parte: o Pₖ vai de 0,773 para 0,597. O Random Forest não transfere. Na Discussão eu destaquei a CNN mista porque ela mostra que adaptar com dados limpos recupera a ordenação, mas isso é adaptação à fonte, não generalização, como a Seção 3 e o fim da 4.1 dizem. A frase da Discussão ficou mais forte do que devia; o resultado completo está na 4.1."
-- **"Quais são exatamente os limiares dos gates?"** São heurísticos, sem calibração clínica (Seção 3 do artigo). Por caso: pelo menos 90% de amostras de EEG válidas, lacuna máxima de 2 s, qualidade global ≥ 0,35, pelo menos 80% de BIS válido, desvio-padrão do BIS ≥ 2,0 (o "parado"), no máximo 10% de BIS=0 bruto e no máximo 3% nas janelas aceitas, com pelo menos 80% de janelas aceitas. Por janela: qualidade ≥ 0,20 e sinal com desvio-padrão ≥ 0,5 µV (abaixo disso é "plano").
+- **"Quais são exatamente os limiares dos gates?"** São heurísticos, sem calibração clínica (Seção 3 do artigo). Por caso: pelo menos 90% de amostras de EEG presentes (ausente = posição sem valor gravado, não ruído), lacuna máxima de 2 s, qualidade global ≥ 0,35, pelo menos 80% de BIS válido, desvio-padrão do BIS ≥ 2,0 (o "parado"), no máximo 10% de BIS=0 bruto e no máximo 3% nas janelas aceitas, com pelo menos 80% de janelas aceitas. Por janela: qualidade ≥ 0,20 e sinal com desvio-padrão ≥ 0,5 µV (abaixo disso é "plano").
 - **"O replay roda a cada 1 s ou a cada 5 s?"** A paridade com o offline foi medida em blocos de 5 s, no mesmo passo do BIS do Figshare. A latência de 1,5 ms foi medida com atualização a cada 1 s (Seção 4.4). Rodar o replay a 1 s na grade do VitalDB é um próximo passo citado no artigo.
 
 ## Termos que a banca pode perguntar
