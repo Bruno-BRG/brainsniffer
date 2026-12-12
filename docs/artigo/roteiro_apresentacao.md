@@ -1,8 +1,8 @@
 # Roteiro da defesa — BrainSniffer
 
-**Teto: 20 min.** São 20 slides visíveis: 16 de conteúdo, o agradecimento (17) e 3 de referências (18 a 20), que fecham a apresentação. Os slides 21 e 22 estão ocultos (benchmarks e EEG na anestesia) e só entram se a banca pedir.
+**Teto: 20 min.** São 21 slides visíveis: 17 de conteúdo, o agradecimento (18) e 3 de referências (19 a 21), que fecham a apresentação. Os slides 22 e 23 estão ocultos (benchmarks e EEG na anestesia) e só entram se a banca pedir.
 
-**Atenção ao tempo:** lido inteiro, a 150 palavras por minuto, o roteiro dá cerca de **20:00** — no limite. Não leia as falas palavra por palavra: fale a ideia-chave e os números em negrito. Ponto de controle: se passar de **17:00 no fim do slide 14**, resuma o 15 em duas frases e o 16 só nos três itens.
+**Atenção ao tempo:** lido inteiro, a 150 palavras por minuto, o roteiro dá cerca de **20:00** — no limite. Não leia as falas palavra por palavra: fale a ideia-chave e os números em negrito. Ponto de controle: se passar de **17:00 no fim do slide 15**, resuma o 16 em duas frases e o 17 só nos três itens.
 
 O texto de cada slide é uma fala possível, escrita para ser dita em voz alta. Não decore palavra por palavra: guarde a **ideia-chave** e os números em negrito.
 
@@ -15,17 +15,18 @@ O texto de cada slide é uma fala possível, escrita para ser dita em voz alta. 
 | 5 | Objetivos e evidências | 0:48 | 4:21 |
 | 6 | O índice BIS | 1:08 | 5:29 |
 | 7 | Dados: Figshare e VitalDB | 0:50 | 6:19 |
-| 8 | Pré-processamento e alinhamento | 1:21 | 7:40 |
-| 9 | A rede | 0:48 | 8:28 |
-| 10 | Resultado Figshare: CNN vs. RF | 1:46 | 10:14 |
-| 11 | Resultado VitalDB: troca de fonte | 1:18 | 11:32 |
-| 12 | Gates e quarentena | 1:44 | 13:16 |
-| 13 | Offline vs. replay | 1:49 | 15:05 |
-| 14 | Literatura e EWMA | 1:56 | 17:01 |
-| 15 | MVP e tempo em CPU | 1:20 | 18:21 |
-| 16 | Conclusão | 1:32 | 19:53 |
-| 17 | Obrigado | 0:07 | 20:00 |
-| 18–20 | Referências | 0:10 | 20:10 |
+| 8 | Pré-processamento e alinhamento | 1:23 | 7:42 |
+| 9 | A rede | 0:48 | 8:30 |
+| 10 | Resultados da CNN | 1:02 | 9:32 |
+| 11 | CNN vs. Random Forest | 1:25 | 10:57 |
+| 12 | CNN mista: a coorte | 1:23 | 12:20 |
+| 13 | CNN ativa vs. mista | 0:57 | 13:17 |
+| 14 | Offline vs. replay | 1:49 | 15:06 |
+| 15 | Literatura e EWMA | 1:56 | 17:02 |
+| 16 | MVP e tempo em CPU | 1:20 | 18:22 |
+| 17 | Conclusão | 1:32 | 19:54 |
+| 18 | Obrigado | 0:07 | 20:01 |
+| 19–21 | Referências | 0:10 | 20:11 |
 
 Tempos calculados pelo número de palavras de cada fala (150 por minuto, mais 5 s de transição).
 
@@ -102,7 +103,7 @@ No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer
 
 **Ideia-chave:** do sinal bruto até a janela de 5 s, usando só passado; e quando a estimativa sai em relação ao alvo.
 
-> Este é o caminho do sinal. Entra um canal de EEG frontal. Primeiro passam os filtros de qualidade, que chamo de gates: eles descartam trechos com muitas falhas, sinal plano — que indica eletrodo solto — ou BIS zerado. Depois vem um filtro de frequência de 0,5 a 45 hertz, com remoção do ruído da rede elétrica. Ajusto a amplitude e corto em janelas de **5 segundos**, que dão 640 amostras.
+> Este é o caminho do sinal. Entra um canal de EEG frontal. Primeiro passam os gates, no cartão da esquerda: saem o EEG com falhas ou buraco de mais de 2 segundos, o sinal **plano** de eletrodo solto e o BIS zerado ou parado. Depois vem um filtro de frequência de 0,5 a 45 hertz, com remoção do ruído da rede elétrica. Ajusto a amplitude e corto em janelas de **5 segundos**, que dão 640 amostras.
 >
 > O ponto central é que tudo é **causal**: o filtro usa só o passado e o presente, nunca o futuro. É isso que permite rodar o mesmo código ao vivo, numa cirurgia, e não só em análise posterior.
 >
@@ -118,49 +119,55 @@ No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer
 >
 > Treinei duas versões. A **ativa** só viu dados do Figshare. A **mista** foi treinada com Figshare e VitalDB juntos — sem nunca ver os 15 pacientes travados.
 
-## 10 · Resultado Figshare: CNN vs. Random Forest (1:50) [pré-banca: comparação entre modelos e Pearson]
+## 10 · Resultados da CNN (1:00)
 
-**Ideia-chave:** a CNN erra menos e ordena melhor que um modelo clássico.
+**Ideia-chave:** nas duas bases a CNN fica abaixo da régua; o erro transfere, a ordenação cai.
 
-> Para saber se a rede vale a pena, comparo com um modelo clássico: um Random Forest que usa 14 características de frequência do EEG. A ideia de usar esse tipo de característica nessa base vem de Nsugbe e Connelly, de 2022. O Random Forest é meu, treinado com exatamente a mesma divisão de casos.
+> Começo pelos resultados da rede sozinha: a CNN ativa, treinada só com o Figshare.
 >
-> Nos 5 casos de teste do Figshare, a CNN erra em média **7,03 pontos**, contra **8,86** do Random Forest. No Pₖ, a CNN tem **0,773** contra **0,722**: as duas ordenam melhor que o acaso, mas a CNN ordena melhor.
+> No cartão da esquerda, o Figshare. Nos 5 casos de teste, que ficaram fora do treino, ela erra em média **7,03 pontos**, abaixo da régua de 10. O Pₖ é **0,773**: ela ordena bem os momentos da cirurgia, já que o acaso seria 0,5. São só 5 casos, então é uma leitura exploratória.
 >
-> Como comparei os dois modelos: os dois são avaliados nos mesmos casos e na mesma escala de 0 a 100 do BIS, e comparo de forma pareada, sorteando casos inteiros no bootstrap. A diferença de erro é de **1,84 ponto** a favor da CNN, com intervalo de 0,66 a 2,37; na ordenação, **+0,051** de Pₖ, com intervalo de 0,012 a 0,081. Os dois intervalos não cruzam o zero.
+> No cartão da direita, a mesma rede no VitalDB, outra base, sem nenhum retreino: 15 participantes que ela nunca viu. O erro vai para **7,64**, só **0,61 ponto** a mais, e continua abaixo da régua. Nesse sentido, o erro transfere. O que cai é a ordenação: o Pₖ vai para **0,597**, ainda acima do acaso, mas bem mais perto dele.
 >
-> O cartão da esquerda mostra como comparei; o da direita, as diferenças. O Pearson aparece ali como métrica secundária: 0,784 contra 0,667. Ele mede se as curvas sobem e descem juntas, não se os valores batem na escala. A referência dele é zero — sem relação —, diferente do Pₖ, em que o acaso é 0,5. Por isso a concordância eu meço pelo MAE.
->
-> Respondo assim a primeira pergunta: o erro fica abaixo da régua de 10 pontos. Mas com cautela: são só 5 casos de teste, então é uma leitura exploratória.
+> Isso responde à primeira pergunta e abre a terceira. Agora comparo com um modelo clássico.
 
-## 11 · Resultado VitalDB: troca de fonte (1:15)
+## 11 · CNN vs. Random Forest (1:25) [pré-banca: comparação entre modelos e Pearson]
 
-**Ideia-chave:** a CNN transfere o erro (+0,61 ponto), mas a ordenação cai; o Random Forest não transfere.
+**Ideia-chave:** nas duas bases a CNN erra menos que o modelo clássico; no VitalDB o Random Forest passa da régua e ordena no nível do acaso.
 
-> A terceira pergunta era se isso se mantém em outra base. A resposta é: em parte.
+> Para saber se a rede vale a pena, comparo com um Random Forest que usa 14 características de frequência do EEG. A ideia de usar esse tipo de característica nessa base vem de Nsugbe e Connelly, de 2022. O Random Forest é meu, treinado com exatamente a mesma divisão de casos.
 >
-> A CNN ativa, treinada só no Figshare, vai de **7,03** para **7,64** pontos de erro no VitalDB: só **0,61 ponto** a mais, numa escala de 0 a 100, e continua abaixo da régua de 10. Nesse sentido, o erro transfere. O que cai é a ordenação: o Pₖ vai de 0,773 para **0,597**, ainda acima do acaso, mas bem mais perto dele.
+> O cartão da esquerda mostra como comparei: os mesmos casos, a mesma escala de 0 a 100 e uma comparação pareada, sorteando casos inteiros no bootstrap.
 >
-> O modelo clássico não transfere: o Random Forest passa da régua, com erro de **10,29**, e o Pₖ dele, 0,529, fica no nível do acaso.
+> No Figshare, a CNN erra **1,84 ponto** a menos que o Random Forest, que fica em 8,86, com intervalo de 0,66 a 2,37. No Pₖ, a vantagem é de **+0,051**, com intervalo de 0,012 a 0,081. Os dois intervalos não cruzam o zero.
 >
-> Quando uso a rede mista, que conhece a base VitalDB — mas não esses pacientes —, o erro desce para **6,24** e o Pₖ sobe para 0,689. Ela melhora **12 dos 15** pacientes.
+> No VitalDB a distância aumenta: o Random Forest passa da régua, com erro de **10,29**, e o Pₖ dele, 0,529, fica no nível do acaso. A CNN erra 2,65 pontos a menos. O modelo clássico não transfere.
+>
+> O Pearson aparece como métrica secundária: 0,784 contra 0,667. Ele mede se as curvas sobem e descem juntas, não se os valores batem na escala, e a referência dele é zero, não 0,5 como no Pₖ. Por isso a concordância eu meço pelo MAE.
+
+## 12 · CNN mista: a coorte (1:20) [pré-banca: impacto dos casos VitalDB reprovados]
+
+**Ideia-chave:** antes do resultado da mista, mostro com que dados ela treinou, em quais foi testada e o que ficou de fora.
+
+> Antes do resultado da rede mista, preciso mostrar com que dados ela foi treinada e testada.
+>
+> No VitalDB apareceram gravações com BIS zerado o tempo todo e eletrodo desconectado, como os casos 39, 86, 120, 123 e 131. Isso é perigoso: o modelo pode aprender a reconhecer "sinal ruim" e chutar zero, e parecer bom sem entender nada de anestesia. Por isso os gates foram aplicados antes de qualquer treino: das **62** gravações do pool de desenvolvimento, **20** ficaram em quarentena.
+>
+> No cartão da esquerda, o que é a quarentena: a gravação reprovou nos gates — mais de 10% de BIS zerado, lacuna maior que 2 segundos ou sinal plano. Ela não entra em treino, validação nem teste, mas fica no manifesto com o critério que falhou. No cartão da direita, por que retirar: com o eletrodo solto o monitor registra zero, então não há referência válida para medir o erro.
+>
+> Sobraram **42** gravações limpas. A rede mista é a mesma arquitetura, treinada com **18** casos do Figshare e essas 42 do VitalDB. E os **15** participantes de teste ficaram travados desde o início: passaram pelos mesmos gates e nunca entraram em treino nem validação.
+
+## 13 · CNN ativa vs. mista (0:55)
+
+**Ideia-chave:** a mista melhora o erro e a ordenação no VitalDB — é adaptação à fonte, não generalização.
+
+> Agora, as duas redes nos mesmos 15 participantes travados.
+>
+> No gráfico, à esquerda, o erro e o Pearson das duas redes nas duas bases; à direita, cada participante, com a ativa em azul e a mista em laranja. A mista erra **6,24**, contra 7,64 da ativa, e o Pₖ sobe de 0,597 para **0,689**. Ela melhora **12 dos 15** participantes; os três que pioram, pioram menos de meio ponto. Com a suavização que explico no slide 15, o erro desce para **5,62**.
 >
 > A leitura precisa ser proporcional: isso mostra que a rede mista se adaptou a esta fonte, o VitalDB. Não mostra que ela generaliza para um terceiro hospital ou equipamento — isso eu não testei. O que fica claro é que avaliar em uma base só não basta.
 
-## 12 · Gates e coorte limpa (1:15) [pré-banca: impacto dos casos VitalDB reprovados]
-
-**Ideia-chave:** os filtros de qualidade impediram que o modelo "acertasse" por um atalho — e o resultado vale só para casos que passam neles.
-
-> Esse resultado só vale porque a coorte está limpa. No VitalDB apareceram gravações com BIS zerado o tempo todo e eletrodo desconectado — por exemplo, os casos 39, 86, 120, 123 e 131, com 100% de BIS igual a zero e ruído de 0,3 microvolt. Isso é perigoso: o modelo pode aprender a reconhecer "sinal ruim" e chutar zero, e parecer bom sem entender anestesia nenhuma.
->
-> Por isso os gates foram aplicados antes de qualquer treino: das **62** gravações do pool de desenvolvimento do VitalDB, **20** ficaram em quarentena.
->
-> O que é a quarentena, no cartão da esquerda: é a gravação que reprovou nos gates — por exemplo, mais de 10% de BIS zerado, lacuna maior que 2 segundos ou sinal plano. Ela não entra em treino, validação nem teste, mas não some: fica registrada no manifesto, com o critério que falhou, para qualquer um auditar.
->
-> Por que retirar, no cartão da direita: com o eletrodo solto, o monitor registra BIS zero. Então, nesses casos, não existe uma referência válida contra a qual medir o erro. E, se eles ficassem, o modelo poderia aprender o atalho "sinal ruim, BIS zero". Sobraram 42 gravações para desenvolvimento, e os 15 de teste passaram pelos mesmos filtros.
->
-> Na coorte que sobrou, a rede mista fica com erro de 6,24 — e **5,62** depois da suavização, que explico no slide 14. Vale o cuidado: isso vale para casos que passaram nesses filtros, da mesma base; não prova que funcione em qualquer hospital.
-
-## 13 · Offline vs. replay (1:20) [pré-banca: diferença entre offline e replay causal]
+## 14 · Offline vs. replay (1:20) [pré-banca: diferença entre offline e replay causal]
 
 **Ideia-chave:** a fala segue as duas colunas do slide, passo a passo. Os números embaixo só confirmam que os dois modos dão o mesmo resultado.
 
@@ -172,7 +179,7 @@ No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer
 >
 > E a pergunta é: o que medi offline vale para o ao vivo? Na faixa de baixo está a resposta. No Figshare, o replay reproduz o offline em 100% das janelas, com diferença máxima de 1,5 vezes 10 elevado a menos 5 — praticamente zero. No VitalDB, cobre 99,95% das janelas com o mesmo erro médio. As poucas diferenças aparecem só quando o filtro reinicia depois de uma falha curta de sinal.
 
-## 14 · Comparação com a literatura e EWMA (1:55) [pré-banca: diferenças de protocolo e causalidade]
+## 15 · Comparação com a literatura e EWMA (1:55) [pré-banca: diferenças de protocolo e causalidade]
 
 **Ideia-chave:** mesma ordem de grandeza de um modelo 7× maior — mas não é ranking.
 
@@ -186,7 +193,7 @@ No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer
 >
 > Dois cuidados: os protocolos são diferentes, então isso não é um ranking; e escolhi o tamanho da suavização depois de ver os resultados, o que precisa ser confirmado em dados novos.
 
-## 15 · MVP e tempo em CPU (1:05) [pré-banca: requisitos, módulos, reprodução e tempo de processamento]
+## 16 · MVP e tempo em CPU (1:05) [pré-banca: requisitos, módulos, reprodução e tempo de processamento]
 
 **Ideia-chave:** à esquerda, o que o sistema faz — cada requisito virou um módulo do código. À direita, quanto custa rodar: quase nada.
 
@@ -196,7 +203,7 @@ No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer
 >
 > Embaixo, o cuidado: esse tempo é só o software. Não conta a aquisição do sinal, a tela nem os 5 segundos de espera da janela. E tudo se reproduz a partir do repositório, com uv sync e a linha de comando.
 
-## 16 · Conclusão (1:20)
+## 17 · Conclusão (1:20)
 
 **Ideia-chave:** três entregas, uma contribuição, limites claros.
 
@@ -210,17 +217,17 @@ No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer
 >
 > A contribuição é uma cadeia compacta, causal e auditável para testar hipóteses — **não é um sistema clínico**. Os limites: é um estudo retrospectivo, com só 5 casos de teste no Figshare; o alvo é o próprio BIS, com as limitações dele; e a suavização foi escolhida depois dos resultados. O próximo passo é testar numa coorte travada de outra fonte.
 
-## 17 · Obrigado (0:15)
+## 18 · Obrigado (0:15)
 
 > Obrigado. Fico à disposição para perguntas.
 
-## 18–20 · Referências (0:10)
+## 19–21 · Referências (0:10)
 
 **Última coisa da apresentação.** Não leia: passe as três páginas rapidamente, ou deixe parado enquanto a banca se organiza para a arguição.
 
 > Aqui estão as referências.
 
-**Depois daqui, só se a banca pedir.** Os slides ocultos (21 e 22) são os benchmarks e o EEG em cada faixa do BIS.
+**Depois daqui, só se a banca pedir.** Os slides ocultos (22 e 23) são os benchmarks e o EEG em cada faixa do BIS.
 
 ---
 
@@ -229,16 +236,16 @@ No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer
 | Pedido do parecer | Onde aparece na apresentação |
 |---|---|
 | Explicitar os objetivos específicos | Slide 5 — diga os cinco |
-| Diferença entre offline e replay causal | Slide 13 (e os blocos de 5 s no slide 8) |
+| Diferença entre offline e replay causal | Slide 14 (e os blocos de 5 s no slide 8) |
 | Alinhamento temporal entre entrada, alvo e emissão | Slide 8 — "alvo em t, emissão em t + 5" |
 | Critérios de qualidade | Slide 8 (gates) e slide 12 |
 | Impacto dos casos VitalDB que não atendem aos critérios | Slide 12 |
-| Comparação com a literatura considerando protocolo e causalidade | Slide 14 |
-| Conclusões sobre exposição ao domínio proporcionais às evidências | Slides 11, 12 e 16 — "adaptação à fonte, não generalização" |
-| Requisitos e módulos do MVP | Slide 15 |
-| Reprodução e tempo de processamento | Slide 15 |
-| Comparação entre modelos (estatística) | Slide 10 — diferença pareada com IC (MAE e Pₖ) |
-| Referência nula de Pearson | Slide 10 — linha do Pearson (nulo r = 0) |
+| Comparação com a literatura considerando protocolo e causalidade | Slide 15 |
+| Conclusões sobre exposição ao domínio proporcionais às evidências | Slides 10, 13 e 17 — "adaptação à fonte, não generalização" |
+| Requisitos e módulos do MVP | Slide 16 |
+| Reprodução e tempo de processamento | Slide 16 |
+| Comparação entre modelos (estatística) | Slide 11 — diferença pareada com IC (MAE e Pₖ) |
+| Referência nula de Pearson | Slide 11 — linha do Pearson (nulo r = 0) |
 | Variabilidade do monitor | Slide 4 — régua de 10 pontos, com as fontes |
 
 **Pedidos que não estão em nenhum slide — tenha a resposta pronta:**
@@ -249,6 +256,7 @@ No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer
 - **"E a declaração de uso de IA?"** Está no artigo, depois das referências.
 - **"O artigo diz que as três perguntas foram respondidas afirmativamente, mas o desempenho cai no VitalDB."** Responda em duas partes, sem negar a queda:
   > "A terceira pergunta tem duas partes. Para a CNN treinada só no Figshare, o erro transfere: sobe 0,61 ponto, fica abaixo da régua de 10 e continua 2,65 pontos melhor que o Random Forest, com IC de −3,14 a −2,15. A ordenação cai em parte: o Pₖ vai de 0,773 para 0,597. O Random Forest não transfere. Na Discussão eu destaquei a CNN mista porque ela mostra que adaptar com dados limpos recupera a ordenação, mas isso é adaptação à fonte, não generalização, como a Seção 3 e o fim da 4.1 dizem. A frase da Discussão ficou mais forte do que devia; o resultado completo está na 4.1."
+- **"Quais são exatamente os limiares dos gates?"** São heurísticos, sem calibração clínica (Seção 3 do artigo). Por caso: pelo menos 90% de amostras de EEG válidas, lacuna máxima de 2 s, qualidade global ≥ 0,35, pelo menos 80% de BIS válido, desvio-padrão do BIS ≥ 2,0 (o "parado"), no máximo 10% de BIS=0 bruto e no máximo 3% nas janelas aceitas, com pelo menos 80% de janelas aceitas. Por janela: qualidade ≥ 0,20 e sinal com desvio-padrão ≥ 0,5 µV (abaixo disso é "plano").
 - **"O replay roda a cada 1 s ou a cada 5 s?"** A paridade com o offline foi medida em blocos de 5 s, no mesmo passo do BIS do Figshare. A latência de 1,5 ms foi medida com atualização a cada 1 s (Seção 4.4). Rodar o replay a 1 s na grade do VitalDB é um próximo passo citado no artigo.
 
 ## Termos que a banca pode perguntar
