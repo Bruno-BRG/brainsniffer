@@ -2,7 +2,7 @@
 
 **Teto: 20 min.** São 21 slides visíveis: 17 de conteúdo, o agradecimento (18) e 3 de referências (19 a 21), que fecham a apresentação. Os slides 22 e 23 estão ocultos (benchmarks e EEG na anestesia) e só entram se a banca pedir.
 
-**Atenção ao tempo:** lido inteiro, a 150 palavras por minuto, o roteiro dá cerca de **20:00** — no limite. Não leia as falas palavra por palavra: fale a ideia-chave e os números em negrito. Ponto de controle: se passar de **17:00 no fim do slide 15**, resuma o 16 em duas frases e o 17 só nos três itens.
+**Atenção ao tempo:** lido inteiro, a 150 palavras por minuto, o roteiro dá cerca de **20:00** — no limite. Não leia as falas palavra por palavra: fale a ideia-chave e os números em negrito. Ponto de controle: se passar de **16:30 no fim do slide 15**, resuma o 16 em duas frases e o 17 só nos três itens.
 
 O texto de cada slide é uma fala possível, escrita para ser dita em voz alta. Não decore palavra por palavra: guarde a **ideia-chave** e os números em negrito.
 
@@ -17,16 +17,16 @@ O texto de cada slide é uma fala possível, escrita para ser dita em voz alta. 
 | 7 | Dados: Figshare e VitalDB | 0:50 | 6:19 |
 | 8 | Pré-processamento e alinhamento | 1:23 | 7:42 |
 | 9 | A rede | 0:48 | 8:30 |
-| 10 | Resultados da CNN | 1:02 | 9:32 |
-| 11 | CNN vs. Random Forest | 1:25 | 10:57 |
-| 12 | CNN mista: a coorte | 1:23 | 12:20 |
-| 13 | CNN ativa vs. mista | 0:57 | 13:17 |
-| 14 | Offline vs. replay | 1:49 | 15:06 |
-| 15 | Literatura e EWMA | 1:56 | 17:02 |
-| 16 | MVP e tempo em CPU | 1:20 | 18:22 |
-| 17 | Conclusão | 1:32 | 19:54 |
-| 18 | Obrigado | 0:07 | 20:01 |
-| 19–21 | Referências | 0:10 | 20:11 |
+| 10 | Resultados da CNN | 0:55 | 9:25 |
+| 11 | CNN vs. Random Forest | 1:11 | 10:36 |
+| 12 | CNN mista: a coorte | 1:13 | 11:49 |
+| 13 | CNN ativa vs. mista | 0:57 | 12:46 |
+| 14 | Offline vs. replay | 1:49 | 14:35 |
+| 15 | Literatura e EWMA | 1:56 | 16:31 |
+| 16 | MVP e tempo em CPU | 1:20 | 17:51 |
+| 17 | Conclusão | 1:32 | 19:23 |
+| 18 | Obrigado | 0:07 | 19:30 |
+| 19–21 | Referências | 0:10 | 19:40 |
 
 Tempos calculados pelo número de palavras de cada fala (150 por minuto, mais 5 s de transição).
 
@@ -119,43 +119,43 @@ No roteiro, **[pré-banca]** marca as falas que respondem a um pedido do parecer
 >
 > Treinei duas versões. A **ativa** só viu dados do Figshare. A **mista** foi treinada com Figshare e VitalDB juntos — sem nunca ver os 15 pacientes travados.
 
-## 10 · Resultados da CNN (1:00)
+## 10 · Resultados da CNN (0:55)
 
 **Ideia-chave:** nas duas bases a CNN fica abaixo da régua; o erro transfere, a ordenação cai.
 
-> Começo pelos resultados da rede sozinha: a CNN ativa, treinada só com o Figshare.
+> Começo pela rede sozinha: a CNN ativa, treinada só com o Figshare.
 >
-> No cartão da esquerda, o Figshare. Nos 5 casos de teste, que ficaram fora do treino, ela erra em média **7,03 pontos**, abaixo da régua de 10. O Pₖ é **0,773**: ela ordena bem os momentos da cirurgia, já que o acaso seria 0,5. São só 5 casos, então é uma leitura exploratória.
+> No gráfico, um caso de teste, o 19: a rede acompanha a queda da indução e a recuperação, mas no meio da cirurgia fica acima do BIS real, um viés de uns 5 pontos.
 >
-> No cartão da direita, a mesma rede no VitalDB, outra base, sem nenhum retreino: 15 participantes que ela nunca viu. O erro vai para **7,64**, só **0,61 ponto** a mais, e continua abaixo da régua. Nesse sentido, o erro transfere. O que cai é a ordenação: o Pₖ vai para **0,597**, ainda acima do acaso, mas bem mais perto dele.
+> Nos números, à direita: nos 5 casos de teste do Figshare, o erro médio é de **7,03 pontos**, abaixo da régua de 10, e o Pₖ é **0,773**, bem acima do acaso, que é 0,5. São só 5 casos, então é uma leitura exploratória.
 >
-> Isso responde à primeira pergunta e abre a terceira. Agora comparo com um modelo clássico.
+> No VitalDB, outra base e sem retreino, o erro vai para **7,64**, só **0,61 ponto** a mais: o erro transfere. O que cai é a ordenação: o Pₖ vai para **0,597**, perto do acaso.
 
-## 11 · CNN vs. Random Forest (1:25) [pré-banca: comparação entre modelos e Pearson]
+## 11 · CNN vs. Random Forest (1:10) [pré-banca: comparação entre modelos e Pearson]
 
 **Ideia-chave:** nas duas bases a CNN erra menos que o modelo clássico; no VitalDB o Random Forest passa da régua e ordena no nível do acaso.
 
-> Para saber se a rede vale a pena, comparo com um Random Forest que usa 14 características de frequência do EEG. A ideia de usar esse tipo de característica nessa base vem de Nsugbe e Connelly, de 2022. O Random Forest é meu, treinado com exatamente a mesma divisão de casos.
+> Para saber se a rede vale a pena, comparo com um Random Forest que usa 14 características de frequência do EEG, no mesmo estilo de Nsugbe e Connelly, de 2022. O Random Forest é meu, treinado com a mesma divisão de casos.
 >
-> O cartão da esquerda mostra como comparei: os mesmos casos, a mesma escala de 0 a 100 e uma comparação pareada, sorteando casos inteiros no bootstrap.
+> A comparação é pareada: mesmos casos, mesma escala de 0 a 100, sorteando casos inteiros no bootstrap. No gráfico, olhe só as barras cheias, azul e verde: a mista e a suavização vêm adiante.
 >
-> No Figshare, a CNN erra **1,84 ponto** a menos que o Random Forest, que fica em 8,86, com intervalo de 0,66 a 2,37. No Pₖ, a vantagem é de **+0,051**, com intervalo de 0,012 a 0,081. Os dois intervalos não cruzam o zero.
+> No Figshare, a CNN erra **1,84 ponto** a menos, com intervalo de 0,66 a 2,37, e ordena melhor: **+0,051** de Pₖ, intervalo de 0,012 a 0,081. Nenhum intervalo cruza o zero.
 >
-> No VitalDB a distância aumenta: o Random Forest passa da régua, com erro de **10,29**, e o Pₖ dele, 0,529, fica no nível do acaso. A CNN erra 2,65 pontos a menos. O modelo clássico não transfere.
+> No VitalDB o Random Forest passa da régua, com erro de **10,29**, e o Pₖ dele, 0,529, fica no nível do acaso. O modelo clássico não transfere.
 >
-> O Pearson aparece como métrica secundária: 0,784 contra 0,667. Ele mede se as curvas sobem e descem juntas, não se os valores batem na escala, e a referência dele é zero, não 0,5 como no Pₖ. Por isso a concordância eu meço pelo MAE.
+> O Pearson é secundário: mede se as curvas sobem e descem juntas, não se os valores batem, e a referência dele é zero, não 0,5. A concordância eu meço pelo MAE.
 
-## 12 · CNN mista: a coorte (1:20) [pré-banca: impacto dos casos VitalDB reprovados]
+## 12 · CNN mista: a coorte (1:15) [pré-banca: impacto dos casos VitalDB reprovados]
 
 **Ideia-chave:** antes do resultado da mista, mostro com que dados ela treinou, em quais foi testada e o que ficou de fora.
 
-> Antes do resultado da rede mista, preciso mostrar com que dados ela foi treinada e testada.
+> Antes do resultado da rede mista, mostro com que dados ela foi treinada e testada.
 >
-> No VitalDB apareceram gravações com BIS zerado o tempo todo e eletrodo desconectado, como os casos 39, 86, 120, 123 e 131. Isso é perigoso: o modelo pode aprender a reconhecer "sinal ruim" e chutar zero, e parecer bom sem entender nada de anestesia. Por isso os gates foram aplicados antes de qualquer treino: das **62** gravações do pool de desenvolvimento, **20** ficaram em quarentena.
+> No VitalDB apareceram gravações com BIS zerado o tempo todo e eletrodo desconectado, como os casos 39, 86, 120, 123 e 131. O perigo é o modelo aprender "sinal ruim, chuta zero" e parecer bom sem entender anestesia. Por isso os gates rodaram antes de qualquer treino: das **62** gravações de desenvolvimento, **20** ficaram em quarentena.
 >
-> No cartão da esquerda, o que é a quarentena: a gravação reprovou nos gates — mais de 10% de BIS zerado, lacuna maior que 2 segundos ou sinal plano. Ela não entra em treino, validação nem teste, mas fica no manifesto com o critério que falhou. No cartão da direita, por que retirar: com o eletrodo solto o monitor registra zero, então não há referência válida para medir o erro.
+> No gráfico, à esquerda, de onde vêm os dados; à direita, os motivos, a maioria por BIS zerado. A figura soma 21: as 20 do VitalDB e uma do Figshare. Quarentena é a gravação reprovada nos gates: não entra em treino, validação nem teste, e fica no manifesto com o critério que falhou. Com o eletrodo solto o monitor registra zero, então não há referência válida para medir o erro.
 >
-> Sobraram **42** gravações limpas. A rede mista é a mesma arquitetura, treinada com **18** casos do Figshare e essas 42 do VitalDB. E os **15** participantes de teste ficaram travados desde o início: passaram pelos mesmos gates e nunca entraram em treino nem validação.
+> Sobraram **42** limpas. A mista treina com elas e com **18** casos do Figshare. E os **15** participantes de teste ficaram travados desde o início, com os mesmos gates.
 
 ## 13 · CNN ativa vs. mista (0:55)
 
