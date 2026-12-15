@@ -32,7 +32,7 @@ Resultados atuais (5 casos / 5.523 janelas Figshare; 15 participantes / 29.199 j
 | Figshare `EEG and BIS raw data` (Ma, 2017, DOI `10.6084/m9.figshare.5589841.v1`, v1, 24 `.mat`) | CC BY 4.0 | Citar Ma 2017 + DOI + indicar alterações (quarentena caso 24). Download via API oficial com MD5. Sem redistribuir `.mat`. |
 | VitalDB Open Dataset (Lee et al. 2022 Sci Data + `vitaldb.net/dataset` + `clinical_data.csv` PhysioNet v1.0.0) | `vitaldb.net`: CC BY-NC-SA 4.0 + Data Use Agreement + citação obrigatória a Lee et al. 2022. Espelho PhysioNet tem `LICENSE.txt` CC BY 4.0 — vale o regime mais restritivo do provedor p/ tracks via API | Uso não-comercial, seletivo (`BIS/EEG1_WAV`, `BIS/BIS`), sem redistribuir corpus. Guardar só `.npz` normalizado + métricas. Agrupar por `subject_id`. Para o modelo misto, participantes de teste da mesma fonte medem adaptação dentro da fonte, não validação externa independente. |
 | DOSE-I (Zenodo `10.5281/zenodo.18483292`, 171 gravações) | CC BY 4.0 + `Data_Use_Agreement.txt` | Citado, **não usado** no treino (alvo MOAA/S ≠ BIS). Não converter rótulo. |
-| Código BrainSniffer | MIT (`LICENSE`, `CITATION.cff`) | MIT não relicencia dados/pesos derivados. |
+| Código BrainSniffer | CC BY-NC-SA 4.0 (`LICENSE`, `CITATION.cff`) | Sem uso comercial; derivados sob a mesma licença. Não relicencia dados de terceiros. |
 
 Detalhes: seção `Disponibilidade de dados e código` + `Ética` no `.tex`. Antes de submeter: reconfirmar versão/termos e definir com a instituição se uso secundário precisa de parecer/dispensa (não presumir dispensa por ser público).
 
@@ -49,7 +49,7 @@ Detalhes: seção `Disponibilidade de dados e código` + `Ética` no `.tex`. Ant
 brainsniffer/
 ├── OVERVIEW.md               ← este arquivo (mapa das pastas)
 ├── README.md                 ← manual operacional completo
-├── CITATION.cff / LICENSE   ← citação software / MIT (só código)
+├── CITATION.cff / LICENSE   ← citação software / CC BY-NC-SA 4.0
 ├── pyproject.toml / uv.lock / .python-version
 ├── src/brainsniffer/         ← código do produto (pacote Python `brainsniffer`)
 │   ├── cli.py / config.py

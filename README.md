@@ -1,7 +1,7 @@
 # BrainSniffer
 
 [![CI](https://github.com/Bruno-BRG/brainsniffer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Bruno-BRG/brainsniffer/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE)
 
 Protótipo de pesquisa em Python 3.12 para estimar, a partir de EEG frontal, um valor contínuo semelhante ao BIS e um estágio discreto relacionado ao BIS. O modelo inicial é uma CNN 1-D compacta; o sistema também inclui aquisição do dataset público, pré-processamento, divisão por paciente/caso, treino e replay em fluxo. A interface é a linha de comando (CLI); o projeto não inclui interface web.
 
@@ -84,7 +84,9 @@ O projeto fixa Python 3.12 em [`.python-version`](.python-version) e declara `re
 
 Ao usar o BrainSniffer em trabalho acadêmico, cite o software com os metadados de
 [`CITATION.cff`](CITATION.cff), também disponíveis em **Cite this repository** no
-GitHub. O código-fonte é distribuído sob a [licença MIT](LICENSE); datasets e
+GitHub. O projeto é distribuído sob a licença
+[CC BY-NC-SA 4.0](LICENSE): uso livre para pesquisa e ensino, uso comercial
+proibido e obras derivadas obrigatoriamente sob a mesma licença. Datasets e
 artefatos de terceiros permanecem sujeitos às licenças e aos termos de suas fontes.
 
 Para reconstruir o ambiente declarado e executar as verificações automatizadas:
@@ -318,7 +320,7 @@ Para um smoke test rápido, use `--max-windows 512`. O padrão de treino é `--m
 
 ### Dados e artefatos rastreados
 
-O código é MIT, mas os dados têm termos próprios. O repositório **não
+O código é CC BY-NC-SA 4.0, mas os dados têm termos próprios. O repositório **não
 redistribui dados derivados do VitalDB**: os arquivos `vitaldb_case*.npz` são
 gerados localmente por `download-vitaldb`, sob o acordo de uso do VitalDB, e
 ficam fora do Git (`data/vitaldb/*.npz` no `.gitignore`). Em 24/09/2026 os 15
@@ -360,7 +362,7 @@ obra derivada desses dados e devem ser tratados como **restritos a pesquisa, sem
 uso comercial e com a mesma licença da fonte (CC BY-NC-SA 4.0)**. Se o acordo for
 alterado, vale a versão vigente em vitaldb.net.
 
-A licença MIT cobre apenas o código. Ela não relicencia dados, checkpoints ou
+A licença CC BY-NC-SA 4.0 do projeto não relicencia dados, checkpoints ou
 relatórios de terceiros. Preserve a atribuição e os termos do Figshare
 (CC BY 4.0), siga o acordo do VitalDB e não presuma que estar no Git equivalha a
 autorização de redistribuição ou uso clínico.
