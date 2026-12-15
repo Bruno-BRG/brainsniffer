@@ -364,10 +364,12 @@ should be treated as outdated.
 
 ### VitalDB license and terms
 
-The VitalDB Open Dataset is distributed under **CC BY-NC-SA 4.0** and a
+When this project obtained and used the VitalDB Open Dataset, it was distributed
+under **CC BY-NC-SA 4.0** and a
 [Data Use Agreement](https://vitaldb.net/dataset/) ("Data Use Agreement" section).
-Anyone using the data or weights derived from them must observe, among other
-points of the agreement:
+The current terms (checked on 2026-12-15) moved to **CC BY 4.0**, which allows
+commercial use; this project still follows the terms in force when its data were
+obtained. Those terms required, among other points of the agreement:
 
 - use **for research and development only**; **commercial use is prohibited**;
 - **do not disclose the data** to anyone not engaged by the user, without the
@@ -378,8 +380,9 @@ points of the agreement:
 
 Weights trained on VitalDB (for example, the `corpus_fixed` candidate) are a
 derivative of these data and must be treated as **restricted to research, with
-no commercial use and under the same license as the source (CC BY-NC-SA 4.0)**.
-If the agreement changes, the version currently in force at vitaldb.net applies.
+no commercial use and under the same license as the source (CC BY-NC-SA 4.0)**,
+which is also the license of this whole project. Anyone downloading VitalDB data
+today should read the version currently in force at vitaldb.net.
 
 The project's CC BY-NC-SA 4.0 license does not relicense third-party data,
 checkpoints or reports. Preserve the attribution and terms of Figshare

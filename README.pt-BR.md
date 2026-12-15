@@ -364,10 +364,12 @@ ser tratados como desatualizados.
 
 ### Licença e termos do VitalDB
 
-O VitalDB Open Dataset é distribuído sob **CC BY-NC-SA 4.0** e um
+Quando este projeto obteve e usou o VitalDB Open Dataset, ele era distribuído
+sob **CC BY-NC-SA 4.0** e um
 [Data Use Agreement](https://vitaldb.net/dataset/) (seção "Data Use Agreement").
-Quem usa os dados ou pesos derivados deles deve observar, entre outros pontos do
-acordo:
+Os termos atuais (conferidos em 15/12/2026) passaram para **CC BY 4.0**, que
+permite uso comercial; este projeto continua seguindo os termos vigentes quando
+os dados foram obtidos. Esses termos exigiam, entre outros pontos do acordo:
 
 - uso **somente para pesquisa e desenvolvimento**; **uso comercial é vedado**;
 - **não divulgar os dados** a quem não seja contratado pelo usuário, sem
@@ -378,8 +380,9 @@ acordo:
 
 Os pesos treinados com VitalDB (por exemplo, o candidato `corpus_fixed`) são
 obra derivada desses dados e devem ser tratados como **restritos a pesquisa, sem
-uso comercial e com a mesma licença da fonte (CC BY-NC-SA 4.0)**. Se o acordo for
-alterado, vale a versão vigente em vitaldb.net.
+uso comercial e com a mesma licença da fonte (CC BY-NC-SA 4.0)**, que também é a
+licença de todo este projeto. Quem baixar dados do VitalDB hoje deve ler a versão
+vigente em vitaldb.net.
 
 A licença CC BY-NC-SA 4.0 do projeto não relicencia dados, checkpoints ou
 relatórios de terceiros. Preserve a atribuição e os termos do Figshare
