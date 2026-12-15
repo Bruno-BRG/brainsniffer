@@ -1,231 +1,250 @@
 # BrainSniffer
 
+[Português](README.pt-BR.md) · **English**
+
 [![CI](https://github.com/Bruno-BRG/brainsniffer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Bruno-BRG/brainsniffer/actions/workflows/ci.yml)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE)
 
-Protótipo de pesquisa em Python 3.12 para estimar, a partir de EEG frontal, um valor contínuo semelhante ao BIS e um estágio discreto relacionado ao BIS. O modelo inicial é uma CNN 1-D compacta; o sistema também inclui aquisição do dataset público, pré-processamento, divisão por paciente/caso, treino e replay em fluxo. A interface é a linha de comando (CLI); o projeto não inclui interface web.
+Research prototype in Python 3.12 that estimates, from frontal EEG, a continuous BIS-like value and a discrete BIS-related stage. The initial model is a compact 1-D CNN; the system also covers public dataset acquisition, preprocessing, patient/case-level splitting, training and streaming replay. The interface is a command-line interface (CLI); the project has no web interface.
 
-> **Aviso clínico:** este repositório não é um dispositivo médico e não deve orientar, sozinho, dose anestésica ou conduta em uma cirurgia. O “ground truth” do MVP é o BIS publicado, que é um índice processado do monitor e não uma medida absoluta de consciência. Qualquer uso clínico exigiria protocolo prospectivo, aprovação ética, validação externa multicêntrica, análise de segurança, gestão de alarmes e avaliação regulatória.
+## ⚖️ License: CC BY-NC-SA 4.0 — no commercial use
 
-## Estrutura do repositório
+<a href="LICENSE"><img src="docs/artigo/assets/cc-by-nc-sa.png" alt="CC BY-NC-SA 4.0" width="176"></a>
 
-O mapa completo das pastas está em [`OVERVIEW.md`](OVERVIEW.md#estrutura-do-repositório); em resumo:
+> **Free for research and teaching. Any commercial use is prohibited.**
+> This applies to the whole project: code, documentation, paper, figures, reports and trained weights.
 
-| Caminho | O que é |
+| | |
 |---|---|
-| `src/brainsniffer/` | Código do produto: CLI e config + `data/` (leitura/pré-processamento), `nets/` (arquiteturas CNN) e `pipeline/` (treino, métricas, baseline, replay/stream) |
-| `models/` | Artefatos treinados: `.pt` (pesos, fora do Git) + `.json` (ficha/hash, versionada) |
-| `reports/` | JSONs de evidência do artigo (holdouts, bootstrap, Pk, calibração); congelados |
-| `data/` | Dados locais baixados (Figshare/VitalDB); não redistribuídos, fora do Git |
-| `tests/` | Testes do pipeline; rodam no CI junto com o `ruff` |
-| `scripts/` | Build do PDF do TCC + reanálises one-off que geram `reports/` |
-| `examples/` | Fichas de manifesto de sinal para bancada/stream (template + sintéticos) |
-| `docs/` | Artigo do TCC, slides e roteiro |
+| ✅ **Allowed** | Use, study and adapt it for **research, teaching and personal non-commercial purposes**, crediting the author ([`CITATION.cff`](CITATION.cff)). |
+| ✅ **Allowed** | Redistribute modified versions **under the same license**, CC BY-NC-SA 4.0, keeping them open. |
+| ❌ **Prohibited** | **Any commercial use**: selling it, embedding it in a product, offering it as a paid service or using it in any for-profit activity. |
+| ❌ **Prohibited** | Relicensing derivative works under other terms, closing the source or imposing additional restrictions. |
 
-## Recursos e documentação de apoio
+Full legal text in [`LICENSE`](LICENSE) · [license summary](https://creativecommons.org/licenses/by-nc-sa/4.0/) · thesis PDF carrying the license: [`docs/artigo/tcc_brainsniffer_cc-by-nc-sa.pdf`](docs/artigo/tcc_brainsniffer_cc-by-nc-sa.pdf).
+Commercial use only with the author's prior written permission.
+
+> **Clinical disclaimer:** this repository is not a medical device and must not, on its own, guide anesthetic dosing or surgical decisions. The MVP's "ground truth" is the published BIS, which is a processed monitor index and not an absolute measure of consciousness. Any clinical use would require a prospective protocol, ethics approval, multicenter external validation, safety analysis, alarm management and regulatory assessment.
+
+## Repository layout
+
+The full folder map is in [`OVERVIEW.md`](OVERVIEW.md#estrutura-do-repositório) (Portuguese); in short:
+
+| Path | What it is |
+|---|---|
+| `src/brainsniffer/` | Product code: CLI and config + `data/` (reading/preprocessing), `nets/` (CNN architectures) and `pipeline/` (training, metrics, baseline, replay/stream) |
+| `models/` | Trained artifacts: `.pt` (weights, kept out of Git) + `.json` (model card/hash, versioned) |
+| `reports/` | Evidence JSONs for the paper (holdouts, bootstrap, Pk, calibration); frozen |
+| `data/` | Locally downloaded data (Figshare/VitalDB); not redistributed, kept out of Git |
+| `tests/` | Pipeline tests; run in CI together with `ruff` |
+| `scripts/` | Thesis PDF build + one-off reanalyses that generate `reports/` |
+| `examples/` | Signal manifest sheets for bench/stream use (template + synthetic) |
+| `docs/` | Thesis paper, slides and talk script |
+
+## Features and supporting documentation
 
 <details>
-<summary>Inventário técnico e documentos do projeto</summary>
+<summary>Technical inventory and project documents</summary>
 
 
-- Download sem credenciais do dataset [EEG and BIS raw data](https://doi.org/10.6084/m9.figshare.5589841.v1), publicado no Figshare sob CC BY 4.0, com conferência de tamanho e MD5 do manifesto oficial.
-- Download seletivo de casos do [VitalDB Open Dataset](https://vitaldb.net/docs/?documentId=OpenDataset/Overview.md), com `subjectid` do mapa público para agrupar reoperações quando disponível.
-- Manifesto de corpus misto Figshare + VitalDB com gates de finitude, lacunas, BIS válido, qualidade por janela, hashes e separação entre treino e holdout externo.
-- A normalização VitalDB preserva unidade declarada, nomes/IDs dos tracks e origem do dataset; amplitude e montagem não são convertidas silenciosamente.
-- Leitura de arquivos MATLAB v7.3 (`EEG` e `bis`) e fallback para MAT clássico.
-- Janelas não sobrepostas de 5 s a 128 Hz, alinhadas ao ponto BIS correspondente.
-- Filtro passa-banda, notch de 50 Hz, tratamento de amostras não finitas e heurística de qualidade exposta na CLI e nos relatórios.
-- Gate padrão de qualidade 0,20 no treino e na inferência; o corpus baixado tem 24 arquivos, mas o `case24` é reprovado pela auditoria de escala e não entra no checkpoint padrão.
-- CNN 1-D com regressão limitada a 0–100 e mapeamento para quatro estágios: `deep`, `general`, `light`, `awake`.
-- Divisão por caso antes da avaliação para evitar que janelas vizinhas do mesmo paciente vazem entre conjuntos.
-- Replay simulado com buffer, emissão configurável e suavização exponencial para demonstrar o caminho de inferência em fluxo.
-- Entrada experimental por bridge JSONL na CLI, com timestamps, conversão de taxa e saída JSON; o driver do equipamento e o bridge continuam sendo responsabilidade do laboratório.
-- Baseline espectral com potência por banda, entropia, frequência de borda, RMS e line length para comparar a CNN com uma referência interpretável.
-- Benchmark de latência do caminho de streaming, com p50/p95 por chunk e fração do orçamento de tempo real.
-- Download (`download-data`, `download-vitaldb`), treino (`train`, `train-corpus`), bridge JSONL (`stream-json`, `audit-json`) e ficha do equipamento (`validate-intake`) são operações da CLI.
-- Artigo escrito do TCC em LaTeX no formato SBC em [`docs/artigo/tcc_brainsniffer.tex`](docs/artigo/tcc_brainsniffer.tex), com referências em [`docs/artigo/referencias.bib`](docs/artigo/referencias.bib), arquivos do template em [`docs/artigo/latex/`](docs/artigo/latex/) e PDF compilado em [`docs/artigo/tcc_brainsniffer.pdf`](docs/artigo/tcc_brainsniffer.pdf).
-- Índice da documentação em [`docs/README.md`](docs/README.md): artigo, figuras e históricos.
-- Download e avaliação exploratória VitalDB sem retreino são feitos pela CLI (`download-vitaldb` e `evaluate-external`).
-- A CLI `stream-json --report` registra a auditoria da sessão em JSON sem armazenar
-  o EEG bruto.
-- Preencha o manifesto JSON do equipamento e valide-o com `validate-intake`
-  antes de reutilizá-lo na sessão via `--metadata-file`.
-- A ficha JSON do equipamento pode ser validada antes da bancada com
-  `validate-intake`; `--require-intake` transforma essa ficha em gate antes da
-  inferência em JSONL.
-- O gate exige unidade em microvolt compatível com o pré-processamento, faixa
-  nominal/saturação e processamento/ganho documentados; não faz conversão de
-  escala silenciosa.
-- Na CLI de streaming, use explicitamente `--fail-on-audit` para interromper
-  a captura quando a auditoria rejeitar a sessão; essa flag não é ativada por padrão.
-- Streams podem carregar manifesto de unidade, posição do canal, referência e
-  montagem; `--require-metadata` bloqueia a inferência quando esses campos não
-  estiverem documentados.
-- Na CLI, `--require-timestamps` exige timestamps válidos por amostra, além
-  dos gates explícitos `--require-metadata` e `--require-intake`.
-- Para manter o manifesto versionado junto ao estudo, preencha o modelo
+- Credential-free download of the [EEG and BIS raw data](https://doi.org/10.6084/m9.figshare.5589841.v1) dataset, published on Figshare under CC BY 4.0, with size and MD5 checks against the official manifest.
+- Selective download of cases from the [VitalDB Open Dataset](https://vitaldb.net/docs/?documentId=OpenDataset/Overview.md), using the `subjectid` from the public map to group reoperations when available.
+- Mixed Figshare + VitalDB corpus manifest with gates for finiteness, gaps, valid BIS, per-window quality, hashes and separation between training and external holdout.
+- VitalDB normalization preserves the declared unit, track names/IDs and dataset origin; amplitude and montage are never converted silently.
+- Reading of MATLAB v7.3 files (`EEG` and `bis`) with a fallback for classic MAT.
+- Non-overlapping 5 s windows at 128 Hz, aligned to the corresponding BIS point.
+- Band-pass filter, 50 Hz notch, handling of non-finite samples and a quality heuristic exposed in the CLI and in the reports.
+- Default quality gate of 0.20 for training and inference; the downloaded corpus has 24 files, but `case24` fails the scale audit and is excluded from the default checkpoint.
+- 1-D CNN with regression bounded to 0–100 and mapping to four stages: `deep`, `general`, `light`, `awake`.
+- Case-level split before evaluation, so neighboring windows from the same patient do not leak between sets.
+- Simulated replay with buffering, configurable emission and exponential smoothing to demonstrate the streaming inference path.
+- Experimental JSONL bridge input in the CLI, with timestamps, rate conversion and JSON output; the device driver and the bridge remain the lab's responsibility.
+- Spectral baseline with band power, entropy, edge frequency, RMS and line length to compare the CNN against an interpretable reference.
+- Latency benchmark of the streaming path, with p50/p95 per chunk and fraction of the real-time budget.
+- Download (`download-data`, `download-vitaldb`), training (`train`, `train-corpus`), JSONL bridge (`stream-json`, `audit-json`) and device sheet (`validate-intake`) are CLI operations.
+- Written thesis paper in LaTeX using the SBC format in [`docs/artigo/tcc_brainsniffer.tex`](docs/artigo/tcc_brainsniffer.tex), with references in [`docs/artigo/referencias.bib`](docs/artigo/referencias.bib), template files in [`docs/artigo/latex/`](docs/artigo/latex/) and the compiled PDF in [`docs/artigo/tcc_brainsniffer.pdf`](docs/artigo/tcc_brainsniffer.pdf).
+- Documentation index in [`docs/README.md`](docs/README.md): paper, figures and history.
+- VitalDB download and exploratory evaluation without retraining are done through the CLI (`download-vitaldb` and `evaluate-external`).
+- The `stream-json --report` CLI records the session audit as JSON without storing
+  raw EEG.
+- Fill in the device JSON manifest and validate it with `validate-intake`
+  before reusing it in the session via `--metadata-file`.
+- The device JSON sheet can be validated before bench work with
+  `validate-intake`; `--require-intake` turns that sheet into a gate before
+  JSONL inference.
+- The gate requires a microvolt unit compatible with preprocessing, a nominal
+  range/saturation and documented processing/gain; it does no silent scale
+  conversion.
+- In the streaming CLI, pass `--fail-on-audit` explicitly to stop
+  capture when the audit rejects the session; this flag is off by default.
+- Streams can carry a manifest of unit, channel position, reference and
+  montage; `--require-metadata` blocks inference when these fields are not
+  documented.
+- In the CLI, `--require-timestamps` requires valid per-sample timestamps, in
+  addition to the explicit `--require-metadata` and `--require-intake` gates.
+- To keep the manifest versioned alongside the study, fill in the template
   [`examples/stream_metadata.template.json`](examples/stream_metadata.template.json)
-  e passe `--metadata-file` aos comandos `audit-json` ou `stream-json`.
-  Conflitos entre arquivo, flags e chunks JSON fazem a sessão falhar de forma explícita.
+  and pass `--metadata-file` to the `audit-json` or `stream-json` commands.
+  Conflicts between the file, flags and JSON chunks make the session fail explicitly.
 
 </details>
 
-## Instalação
+## Installation
 
-Com `uv`:
+With `uv`:
 
 ```bash
 uv sync --extra dev
 ```
 
-O projeto fixa Python 3.12 em [`.python-version`](.python-version) e declara `requires-python = ">=3.12,<3.13"`. Em uma máquina sem Python 3.12, o `uv` pode baixar um interpretador isolado; não misture o ambiente do projeto com o Python do sistema.
+The project pins Python 3.12 in [`.python-version`](.python-version) and declares `requires-python = ">=3.12,<3.13"`. On a machine without Python 3.12, `uv` can download an isolated interpreter; do not mix the project environment with the system Python.
 
-## Citação e reprodutibilidade
+## Citation and reproducibility
 
-Ao usar o BrainSniffer em trabalho acadêmico, cite o software com os metadados de
-[`CITATION.cff`](CITATION.cff), também disponíveis em **Cite this repository** no
-GitHub. O projeto é distribuído sob a licença
-[CC BY-NC-SA 4.0](LICENSE): uso livre para pesquisa e ensino, uso comercial
-proibido e obras derivadas obrigatoriamente sob a mesma licença. Datasets e
-artefatos de terceiros permanecem sujeitos às licenças e aos termos de suas fontes.
+When using BrainSniffer in academic work, cite the software with the metadata in
+[`CITATION.cff`](CITATION.cff), also available under **Cite this repository** on
+GitHub. The project is distributed under the
+[CC BY-NC-SA 4.0](LICENSE) license: free for research and teaching, commercial
+use prohibited, and derivative works must use the same license. Third-party
+datasets and artifacts remain subject to the licenses and terms of their sources.
 
-Para reconstruir o ambiente declarado e executar as verificações automatizadas:
+To rebuild the declared environment and run the automated checks:
 
 ```bash
 uv sync --locked --extra dev
 uv run --locked --extra dev pytest -q
 ```
 
-Os comandos dos experimentos estão em [Uso rápido](#uso-rápido).
+The experiment commands are under [Quick start](#quick-start).
 
-### Limites da reprodução
+### Reproduction limits
 
-A instalação consome `uv.lock` e deve falhar se ele divergir do projeto, em vez
-de resolver livremente com `pip install .`. O lock atual aponta Torch do PyPI,
-incluindo dependências CUDA no Linux: o ambiente não é CPU-only nem tem garantia
-de tamanho reduzido, e a disponibilidade dos wheels ainda precisa de validação
-de integração.
+Installation consumes `uv.lock` and should fail if it diverges from the project,
+instead of resolving freely with `pip install .`. The current lock points to
+Torch from PyPI, including CUDA dependencies on Linux: the environment is not
+CPU-only and is not guaranteed to be small, and wheel availability still needs
+integration validation.
 
-Trate checkpoints e qualquer artefato serializado com pickle como entradas
-**somente de origem confiável**. Pickle pode executar código ao desserializar;
-não carregue uploads ou caminhos fornecidos por terceiros. Esta orientação não
-atesta nem antecipa o contrato de segurança de cada loader.
+Treat checkpoints and any pickle-serialized artifact as **trusted-source-only**
+inputs. Pickle can execute code during deserialization; do not load uploads or
+paths supplied by third parties. This guidance neither certifies nor anticipates
+the security contract of each loader.
 
-Para uma apresentação, congele dados, checkpoint, relatórios e configuração antes
-da sessão, registre seus hashes e mantenha-os somente para leitura. Não treine,
-baixe dados ou substitua o modelo durante a sessão; prepare uma nova versão e
-repita a verificação fora dela. Isto é um requisito operacional, não uma alegação
-de que o filesystem já imponha imutabilidade..
-Correções paralelas e CI não são declarados aprovados por este texto.
+For a presentation, freeze data, checkpoint, reports and configuration before
+the session, record their hashes and keep them read-only. Do not train,
+download data or replace the model during the session; prepare a new version and
+repeat the check outside it. This is an operational requirement, not a claim
+that the filesystem already enforces immutability.
+Parallel fixes and CI are not declared approved by this text.
 
-## Uso rápido
+## Quick start
 
-### CLI — preparação e experimentos
+### CLI — preparation and experiments
 
-Os comandos abaixo são opções independentes, **não uma sequência obrigatória**.
-Download acessa a rede; treino e avaliações podem escrever artefatos. Execute
-apenas a operação necessária, fora da sessão de apresentação.
+The commands below are independent options, **not a required sequence**.
+Downloads access the network; training and evaluations may write artifacts. Run
+only the operation you need, outside the presentation session.
 
 <details>
-<summary>Comandos de download, treino, avaliação e benchmark</summary>
+<summary>Download, training, evaluation and benchmark commands</summary>
 
 ```bash
-# baixar todos os 24 casos para data/raw/
+# download all 24 cases into data/raw/
 uv run brainsniffer download-data
 
-# avaliação externa exploratória seletiva; repita --case para outros casos
+# selective exploratory external evaluation; repeat --case for other cases
 uv run brainsniffer download-vitaldb --case 1 --out data/vitaldb
 
-# baixar casos VitalDB destinados ao pool de treino (não use o diretório de holdout)
+# download VitalDB cases meant for the training pool (do not use the holdout directory)
 uv run brainsniffer download-vitaldb --case 20 --case 27 --out data/vitaldb_train_v2
 
-# auditar Figshare + VitalDB de treino e manter data/vitaldb_external_v2 como coorte travada limpa
+# audit Figshare + training VitalDB and keep data/vitaldb_external_v2 as the clean locked cohort
 uv run brainsniffer build-corpus --figshare-dir data/raw \
   --vitaldb-train-dir data/vitaldb_train_v2 \
   --vitaldb-external-dir data/vitaldb_external_v2 \
   --out reports/corpus_manifest.json
 
-# treinar candidato com amostragem balanceada por grupo e por fonte
+# train a candidate with sampling balanced by group and by source
 uv run brainsniffer train-corpus --manifest reports/corpus_manifest.json \
   --checkpoint models/brainsniffer_corpus_fixed.pt
 
-# inspecionar os casos presentes
+# inspect the cases present
 uv run brainsniffer inspect-data
 
-# treino inicial; aumente as épocas apenas depois de validar o protocolo
+# initial training; increase epochs only after validating the protocol
 uv run brainsniffer train --epochs 10 --min-quality 0.2 --checkpoint models/brainsniffer_cnn.pt
 
-# se um protocolo medir atraso do BIS, registre-o explicitamente (segundos)
+# if a protocol measures BIS delay, record it explicitly (seconds)
 # uv run brainsniffer train --label-offset-seconds 5 --checkpoint models/offset.pt
 
-# recomputar as métricas do checkpoint nos mesmos casos de teste e salvar auditoria
+# recompute the checkpoint's metrics on the same test cases and save an audit
 uv run brainsniffer evaluate --checkpoint models/brainsniffer_cnn.pt \
   --report reports/figshare_holdout_evaluation.json \
   --bootstrap-samples 1000 --bootstrap-seed 42
 
-# recalcular o holdout salvo de um candidato treinado pelo manifesto
+# recompute the saved holdout of a candidate trained from the manifest
 uv run brainsniffer evaluate --manifest reports/corpus_manifest.json \
   --checkpoint models/brainsniffer_corpus_fixed.pt
 
-# sensibilidade exploratória ao alinhamento do BIS, sem retreinar
+# exploratory sensitivity to BIS alignment, without retraining
 uv run brainsniffer evaluate-offset --data-dir data/raw \
   --checkpoint models/brainsniffer_cnn.pt \
   --offset-seconds -20 -15 -10 -5 0 5 10 15 20 \
   --report reports/offset_sensitivity.json
 
-# avaliar arquivo externo normalizado sem retreinar
+# evaluate a normalized external file without retraining
 uv run brainsniffer evaluate-external --checkpoint models/brainsniffer_cnn.pt \
   --case data/vitaldb/vitaldb_case1.npz \
   --case data/vitaldb/vitaldb_case2.npz
 
-# avaliar todos os VitalDB limpos da coorte travada, sem esquecer casos
+# evaluate every clean VitalDB case in the locked cohort, without missing any
 uv run brainsniffer evaluate-external --data-dir data/vitaldb_external_v2 \
   --checkpoint models/brainsniffer_cnn.pt --bootstrap-samples 1000 \
   --bootstrap-seed 42 --report reports/vitaldb_external_validation.json
 
-# preflight de um bridge JSONL antes de alimentar a CNN
+# preflight a JSONL bridge before feeding the CNN
 cat chunks.jsonl | uv run brainsniffer audit-json
 
-# replay simulado de um caso como fluxo de EEG
+# simulated replay of a case as an EEG stream
 uv run brainsniffer replay --case 1 --checkpoint models/brainsniffer_cnn.pt
 
-# replay de um caso VitalDB normalizado como fluxo de EEG; falha fechado se houver NaN/Inf
+# replay a normalized VitalDB case as an EEG stream; fails closed on NaN/Inf
 uv run brainsniffer replay --case 1 --data-dir data/vitaldb \
   --checkpoint models/brainsniffer_cnn.pt
 
-# comparar com a baseline espectral (split por caso)
+# compare against the spectral baseline (case-level split)
 uv run brainsniffer benchmark-baseline
 
-# análise de sensibilidade com 5 folds por paciente
+# sensitivity analysis with 5 patient-level folds
 uv run brainsniffer benchmark-baseline --folds 5
 
-# medir a latência do caminho de inferência
+# measure inference-path latency
 uv run brainsniffer benchmark-latency --iterations 30
 
 ```
 
 </details>
 
-O replay da CLI simula o caminho online e, por isso, rejeita amostras `NaN`/`Inf`
-antes do filtro causal. O replay e as demais inspeções retrospectivas de arquivos
-gravados preservam as lacunas do sinal: pontos ausentes permanecem ausentes, e o
-score de qualidade continua o do sinal original. Essa conveniência não altera o
-estimador online nem valida uma aquisição ao vivo.
+The CLI replay simulates the online path and therefore rejects `NaN`/`Inf`
+samples before the causal filter. The replay and the other retrospective
+inspections of recorded files preserve signal gaps: missing points stay missing,
+and the quality score remains that of the original signal. This convenience does
+not change the online estimator nor validate a live acquisition.
 
-### Experimentos de arquitetura e treino
+### Architecture and training experiments
 
-O checkpoint padrão continua usando `Conv1DDepthEstimator`, preservando a
-compatibilidade dos experimentos existentes. Para novos estudos, o pacote
-também exporta `RobustConv1DDepthEstimator`, uma CNN residual com GroupNorm,
-convoluções depthwise-separable, contexto dilatado e `predict_with_uncertainty`
-via MC Dropout. A configuração de treino registra métricas por época e oferece
-early stopping, redução adaptativa do learning rate, clipping de gradiente,
-reprodutibilidade determinística e mixed precision apenas em CUDA. Esses
-recursos são experimentais e não constituem validação clínica.
+The default checkpoint still uses `Conv1DDepthEstimator`, preserving
+compatibility with existing experiments. For new studies, the package also
+exports `RobustConv1DDepthEstimator`, a residual CNN with GroupNorm,
+depthwise-separable convolutions, dilated context and `predict_with_uncertainty`
+via MC Dropout. The training configuration logs per-epoch metrics and offers
+early stopping, adaptive learning-rate reduction, gradient clipping,
+deterministic reproducibility and mixed precision on CUDA only. These
+features are experimental and do not constitute clinical validation.
 
-### Ficha do equipamento
+### Device sheet
 
-Antes de conectar um equipamento físico, copie e preencha o manifesto versionado:
+Before connecting a physical device, copy and fill in the versioned manifest:
 
 ```bash
 cp examples/stream_metadata.template.json examples/stream_metadata.local.json
@@ -233,31 +252,31 @@ uv run brainsniffer validate-intake \
   --metadata-file examples/stream_metadata.local.json
 ```
 
-O comando só retorna sucesso quando fabricante, modelo, firmware/software, bridge,
-taxa, unidade, canal, referência, montagem, faixa nominal e processamento/ganho
-estão documentados. A unidade precisa ser microvolt compatível com o modelo;
-conversões devem ocorrer no bridge. `ready_for_bench` significa pronto para o
-preflight técnico; não significa validação clínica.
-Para aplicar o mesmo gate ao stream:
+The command only succeeds when manufacturer, model, firmware/software, bridge,
+rate, unit, channel, reference, montage, nominal range and processing/gain
+are documented. The unit must be microvolts compatible with the model;
+conversions must happen in the bridge. `ready_for_bench` means ready for the
+technical preflight; it does not mean clinical validation.
+To apply the same gate to the stream:
 
 ```bash
-meu-bridge-do-fabricante | uv run brainsniffer stream-json \
+vendor-bridge | uv run brainsniffer stream-json \
   --checkpoint models/brainsniffer_cnn.pt \
   --metadata-file examples/stream_metadata.local.json \
   --require-metadata --require-intake --require-timestamps --fail-on-audit \
   --report registros/sessao.json
 ```
 
-### Bridge JSONL experimental
+### Experimental JSONL bridge
 
-Além do `replay` de gravações, a CLI aceita entrada em JSON, uma linha por chunk
-pela entrada padrão, para integrar um driver próprio; não há captura de
-equipamento.
+Besides `replay` of recordings, the CLI accepts JSON input, one line per chunk
+on standard input, to integrate your own driver; there is no device
+capture.
 
-O suporte LSL foi retirado. Relatórios e documentos históricos de ensaios LSL
-preservam evidência passada, não representam capacidade atual do software.
+LSL support was removed. Reports and historical documents of LSL trials
+preserve past evidence and do not represent current software capability.
 
-Formato de entrada:
+Input format:
 
 ```json
 {"samples": [0.1, 0.2, 0.0], "sampling_rate": 128, "timestamps": [1710000000.0, 1710000000.0078125, 1710000000.015625], "metadata": {"unit": "uV", "channel_name": "Fpz", "reference": "linked ears", "montage": "frontal referenced"}}
@@ -266,12 +285,12 @@ Formato de entrada:
 ```bash
 cat chunks.jsonl | uv run brainsniffer stream-json --checkpoint models/brainsniffer_cnn.pt
 
-# bloqueio explícito para aquisição sem manifesto de sinal completo
+# explicit block for acquisition without a complete signal manifest
 cat chunks.jsonl | uv run brainsniffer stream-json \
   --checkpoint models/brainsniffer_cnn.pt --require-metadata
 ```
 
-Para gerar um relatório de sessão sem guardar o EEG bruto:
+To produce a session report without storing raw EEG:
 
 ```bash
 cat chunks.jsonl | uv run brainsniffer stream-json \
@@ -279,116 +298,116 @@ cat chunks.jsonl | uv run brainsniffer stream-json \
   --report registros/sessao.json
 ```
 
-O relatório versionado inclui o hash do checkpoint, ambiente Python, configuração
-de pré-processamento, stride, gate de metadata e diagnósticos do sinal; ele não
-contém as amostras EEG.
-Ele também declara explicitamente `intended_use=research_only`, sem apoio à
-decisão clínica e sem controle de entrega anestésica.
-Com `--fail-on-audit`, uma captura finita ou contínua termina com erro assim que a
-auditoria rejeita uma amostra, lacuna, timestamp, qualidade ou condição estrutural;
-o relatório parcial é preservado. Sem essa opção, o modo de exploração continua
-disponível e as janelas ruins geram abstenção.
+The versioned report includes the checkpoint hash, Python environment,
+preprocessing configuration, stride, metadata gate and signal diagnostics; it
+does not contain EEG samples.
+It also explicitly declares `intended_use=research_only`, with no support for
+clinical decisions and no control of anesthetic delivery.
+With `--fail-on-audit`, a finite or continuous capture ends with an error as soon
+as the audit rejects a sample, gap, timestamp, quality or structural condition;
+the partial report is preserved. Without that option, exploration mode remains
+available and bad windows lead to abstention.
 
-Quando informado, `metadata.sampling_rate` também é comparado à taxa efetiva dos
-chunks e uma divergência encerra o stream antes da inferência.
-O critério de lacuna temporal é configurável com `--max-gap-factor` em
-`stream-json` e `audit-json` e é salvo no relatório de sessão.
+When provided, `metadata.sampling_rate` is also compared with the effective rate
+of the chunks, and a mismatch ends the stream before inference.
+The temporal gap criterion is configurable with `--max-gap-factor` in
+`stream-json` and `audit-json` and is saved in the session report.
 
-O JSON deve informar `sampling_rate` ou receber `--source-rate`; se ambos faltarem,
-o processo assume 128 Hz e avisa no stderr. A taxa deve permanecer constante
-durante o stream. O resampler polifásico mantém sobreposição/estado entre chunks
-para converter outras taxas para os 128 Hz do modelo; a CLI libera a cauda ao
-terminar um JSONL finito. Esse caminho ainda precisa ser medido no hardware real
-antes de um estudo prospectivo. O bridge não valida o sinal nem transforma o
-protótipo de pesquisa em equipamento clínico.
+The JSON must provide `sampling_rate` or receive `--source-rate`; if both are
+missing, the process assumes 128 Hz and warns on stderr. The rate must stay
+constant during the stream. The polyphase resampler keeps overlap/state across
+chunks to convert other rates to the model's 128 Hz; the CLI flushes the tail
+when a finite JSONL ends. This path still has to be measured on real hardware
+before a prospective study. The bridge does not validate the signal nor turn
+the research prototype into clinical equipment.
 
-`evaluate-external` também mostra métricas por caso, diagnósticos de finitude do
-sinal bruto e um bootstrap exploratório por agrupamento de caso. A CLI usa seed
-42 por padrão, aceita `--bootstrap-seed` e registra a seed e o número de
-reamostragens no JSON para permitir repetição auditável. `audit-json` é um
-preflight de engenharia: ele reporta taxa, finitude, saturação, linha plana,
-timestamps e lacunas. O score não é uma confiança clínica e um relatório `ok`
-não autoriza uso em pacientes.
-Quando o relatório do `audit-json` é `ok=false`, o comando termina com código de
-saída 1, permitindo que o gate seja usado em automação de bancada/CI.
+`evaluate-external` also shows per-case metrics, finiteness diagnostics of the
+raw signal and an exploratory case-clustered bootstrap. The CLI uses seed
+42 by default, accepts `--bootstrap-seed` and records the seed and the number of
+resamples in the JSON to allow auditable repetition. `audit-json` is an
+engineering preflight: it reports rate, finiteness, saturation, flat line,
+timestamps and gaps. The score is not a clinical confidence and an `ok` report
+does not authorize use on patients.
+When the `audit-json` report is `ok=false`, the command exits with code 1,
+so the gate can be used in bench/CI automation.
 
-Novos checkpoints registram o manifesto SHA-256/tamanho dos arquivos de entrada;
-`evaluate` verifica esses arquivos antes de recalcular métricas e sinaliza quando
-um checkpoint de smoke test tem escopo de janelas diferente da avaliação completa.
+New checkpoints record the SHA-256/size manifest of the input files;
+`evaluate` checks those files before recomputing metrics and flags when a
+smoke-test checkpoint has a different window scope from the full evaluation.
 
-Para um smoke test rápido, use `--max-windows 512`. O padrão de treino é `--min-quality 0.2`; use `--min-quality 0` somente para auditar o bruto, pois pode reintroduzir janelas saturadas.
+For a quick smoke test, use `--max-windows 512`. The training default is `--min-quality 0.2`; use `--min-quality 0` only to audit the raw data, as it can reintroduce saturated windows.
 
-### Dados e artefatos rastreados
+### Tracked data and artifacts
 
-O código é CC BY-NC-SA 4.0, mas os dados têm termos próprios. O repositório **não
-redistribui dados derivados do VitalDB**: os arquivos `vitaldb_case*.npz` são
-gerados localmente por `download-vitaldb`, sob o acordo de uso do VitalDB, e
-ficam fora do Git (`data/vitaldb/*.npz` no `.gitignore`). Em 24/09/2026 os 15
-arquivos derivados do VitalDB foram removidos do índice **e do histórico**;
-clones anteriores a essa data ainda podem contê-los e devem ser tratados como
-desatualizados.
+The code is CC BY-NC-SA 4.0, but the data have their own terms. The repository
+**does not redistribute data derived from VitalDB**: the `vitaldb_case*.npz`
+files are generated locally by `download-vitaldb`, under the VitalDB data use
+agreement, and stay out of Git (`data/vitaldb/*.npz` in `.gitignore`). On
+2026-09-24 the 15 VitalDB-derived files were removed from the index **and from
+history**; clones made before that date may still contain them and should be
+treated as outdated.
 
-Em 26/10/2026 o histórico foi reescrito de novo para remover também os 24
-arquivos `.mat` do Figshare e os checkpoints `.pt` (`brainsniffer_cnn.pt` e
-`brainsniffer_corpus_fixed.pt`). **Nenhum dado e nenhum peso treinado é publicado
-neste repositório.** Clones anteriores a essa data ainda podem contê-los e devem
-ser tratados como desatualizados.
+On 2026-10-26 history was rewritten again to also remove the 24 Figshare `.mat`
+files and the `.pt` checkpoints (`brainsniffer_cnn.pt` and
+`brainsniffer_corpus_fixed.pt`). **No data and no trained weights are published
+in this repository.** Clones made before that date may still contain them and
+should be treated as outdated.
 
-- **Dados:** `download-data` baixa os 24 arquivos do corpus
-  [EEG and BIS raw data](https://doi.org/10.6084/m9.figshare.5589841.v1)
-  (Figshare, CC BY 4.0) para `data/raw/`, e `download-vitaldb` baixa casos do
-  VitalDB para `data/vitaldb*/`. Ambos ficam fora do Git e são baixados por quem
-  executa o sistema.
-- **Pesos:** os `.pt` ficam só na máquina de quem treina (`train` e `train-corpus`
-  os reconstroem). Os sidecars `.json` (configuração, métricas e SHA-256)
-  continuam versionados para auditoria dos relatórios.
+- **Data:** `download-data` downloads the 24 files of the
+  [EEG and BIS raw data](https://doi.org/10.6084/m9.figshare.5589841.v1) corpus
+  (Figshare, CC BY 4.0) into `data/raw/`, and `download-vitaldb` downloads VitalDB
+  cases into `data/vitaldb*/`. Both stay out of Git and are downloaded by whoever
+  runs the system.
+- **Weights:** the `.pt` files stay only on the machine that trains them (`train`
+  and `train-corpus` rebuild them). The `.json` sidecars (configuration, metrics
+  and SHA-256) remain versioned to audit the reports.
 
-### Licença e termos do VitalDB
+### VitalDB license and terms
 
-O VitalDB Open Dataset é distribuído sob **CC BY-NC-SA 4.0** e um
-[Data Use Agreement](https://vitaldb.net/dataset/) (seção "Data Use Agreement").
-Quem usa os dados ou pesos derivados deles deve observar, entre outros pontos do
-acordo:
+The VitalDB Open Dataset is distributed under **CC BY-NC-SA 4.0** and a
+[Data Use Agreement](https://vitaldb.net/dataset/) ("Data Use Agreement" section).
+Anyone using the data or weights derived from them must observe, among other
+points of the agreement:
 
-- uso **somente para pesquisa e desenvolvimento**; **uso comercial é vedado**;
-- **não divulgar os dados** a quem não seja contratado pelo usuário, sem
-  consentimento do provedor;
-- **não tentar identificar pessoas** a partir dos dados;
-- citar o provedor: Lee H-C et al., *VitalDB, a high-fidelity multi-parameter
+- use **for research and development only**; **commercial use is prohibited**;
+- **do not disclose the data** to anyone not engaged by the user, without the
+  provider's consent;
+- **do not attempt to identify individuals** from the data;
+- cite the provider: Lee H-C et al., *VitalDB, a high-fidelity multi-parameter
   vital signs database in surgical patients*, Scientific Data, 2022.
 
-Os pesos treinados com VitalDB (por exemplo, o candidato `corpus_fixed`) são
-obra derivada desses dados e devem ser tratados como **restritos a pesquisa, sem
-uso comercial e com a mesma licença da fonte (CC BY-NC-SA 4.0)**. Se o acordo for
-alterado, vale a versão vigente em vitaldb.net.
+Weights trained on VitalDB (for example, the `corpus_fixed` candidate) are a
+derivative of these data and must be treated as **restricted to research, with
+no commercial use and under the same license as the source (CC BY-NC-SA 4.0)**.
+If the agreement changes, the version currently in force at vitaldb.net applies.
 
-A licença CC BY-NC-SA 4.0 do projeto não relicencia dados, checkpoints ou
-relatórios de terceiros. Preserve a atribuição e os termos do Figshare
-(CC BY 4.0), siga o acordo do VitalDB e não presuma que estar no Git equivalha a
-autorização de redistribuição ou uso clínico.
+The project's CC BY-NC-SA 4.0 license does not relicense third-party data,
+checkpoints or reports. Preserve the attribution and terms of Figshare
+(CC BY 4.0), follow the VitalDB agreement and do not assume that being in Git
+amounts to permission for redistribution or clinical use.
 
-## Interpretação do rótulo
+## Label interpretation
 
-O dataset fornece EEG e BIS, não um diagnóstico clínico independente de consciência. O código preserva a regressão BIS e cria uma taxonomia de pesquisa com intervalos semiabertos: `[0,40) deep`, `[40,60) general`, `[60,80) light`, `[80,100] awake`. Essa taxonomia acompanha a literatura que usa quatro faixas de BIS, mas a apresentação do resultado deve sempre mostrar o valor, o estágio, a qualidade do sinal e a origem do rótulo.
+The dataset provides EEG and BIS, not an independent clinical diagnosis of consciousness. The code keeps the BIS regression and builds a research taxonomy with half-open intervals: `[0,40) deep`, `[40,60) general`, `[60,80) light`, `[80,100] awake`. This taxonomy follows the literature that uses four BIS bands, but any presentation of the result must always show the value, the stage, the signal quality and the origin of the label.
 
-## Referências que orientam as decisões
+## References guiding the design decisions
 
-1. Ma, L. (2017). *EEG and BIS raw data*. Figshare. [DOI e dataset](https://doi.org/10.6084/m9.figshare.5589841.v1).
-2. Nsugbe, E. & Connelly, S. (2022). *Multiscale depth of anaesthesia prediction for surgery using frontal cortex electroencephalography*. [PMC9160818](https://pmc.ncbi.nlm.nih.gov/articles/PMC9160818/). Descreve EEG de 128 Hz, BIS a cada 5 s e quatro estados derivados do BIS.
-3. Lee et al. (2022). *VitalDB, a high-fidelity multi-parameter vital signs database in surgical patients*. [PMC9178032](https://pmc.ncbi.nlm.nih.gov/articles/PMC9178032/). Descreve o corpus perioperatório externo e sua estrutura de sinais.
-4. Park, Y. et al. (2020). *A Real-Time Depth of Anesthesia Monitoring System Based on Deep Neural Network...*. [PubMed 32746339](https://pubmed.ncbi.nlm.nih.gov/32746339/). Justifica investigar uma CNN compacta para inferência em dispositivo de baixo custo, sem transformar o resultado em alegação clínica.
-5. Shi et al. (2023). *Estimating the Depth of Anesthesia from EEG Signals Based on a Deep Residual Shrinkage Network*. [PubMed 36679805](https://pubmed.ncbi.nlm.nih.gov/36679805/). Exemplo de regressão de índice de monitor a partir de quatro canais.
-6. Hajat, Ahmad & Andrzejowski (2017). *The role and limitations of EEG-based depth of anaesthesia monitoring*. [PubMed 28044337](https://pubmed.ncbi.nlm.nih.gov/28044337/). Fundamenta a cautela com BIS, paralisação e contexto clínico.
-7. *Open Reimplementation of the BIS Algorithms for Depth of Anesthesia* (2022). [PMC9481655](https://pmc.ncbi.nlm.nih.gov/articles/PMC9481655/). Referência para distinguir índice proprietário, sinais intermediários e validação independente.
-8. FDA, K202621. [Indications and comparison of EEG-based proprietary indices](https://www.accessdata.fda.gov/cdrh_docs/pdf20/K202621.pdf). Registro regulatório que descreve índices 0–100 e o intervalo de referência 40–60 como auxílio de monitoramento.
+1. Ma, L. (2017). *EEG and BIS raw data*. Figshare. [DOI and dataset](https://doi.org/10.6084/m9.figshare.5589841.v1).
+2. Nsugbe, E. & Connelly, S. (2022). *Multiscale depth of anaesthesia prediction for surgery using frontal cortex electroencephalography*. [PMC9160818](https://pmc.ncbi.nlm.nih.gov/articles/PMC9160818/). Describes 128 Hz EEG, BIS every 5 s and four BIS-derived states.
+3. Lee et al. (2022). *VitalDB, a high-fidelity multi-parameter vital signs database in surgical patients*. [PMC9178032](https://pmc.ncbi.nlm.nih.gov/articles/PMC9178032/). Describes the external perioperative corpus and its signal structure.
+4. Park, Y. et al. (2020). *A Real-Time Depth of Anesthesia Monitoring System Based on Deep Neural Network...*. [PubMed 32746339](https://pubmed.ncbi.nlm.nih.gov/32746339/). Supports investigating a compact CNN for inference on a low-cost device, without turning the result into a clinical claim.
+5. Shi et al. (2023). *Estimating the Depth of Anesthesia from EEG Signals Based on a Deep Residual Shrinkage Network*. [PubMed 36679805](https://pubmed.ncbi.nlm.nih.gov/36679805/). Example of regressing a monitor index from four channels.
+6. Hajat, Ahmad & Andrzejowski (2017). *The role and limitations of EEG-based depth of anaesthesia monitoring*. [PubMed 28044337](https://pubmed.ncbi.nlm.nih.gov/28044337/). Grounds the caution around BIS, paralysis and clinical context.
+7. *Open Reimplementation of the BIS Algorithms for Depth of Anesthesia* (2022). [PMC9481655](https://pmc.ncbi.nlm.nih.gov/articles/PMC9481655/). Reference for distinguishing a proprietary index, intermediate signals and independent validation.
+8. FDA, K202621. [Indications and comparison of EEG-based proprietary indices](https://www.accessdata.fda.gov/cdrh_docs/pdf20/K202621.pdf). Regulatory record describing 0–100 indices and the 40–60 reference range as a monitoring aid.
 
-## Possíveis pesquisas futuras
+## Possible future research
 
-Estudos posteriores podem ampliar a comparação com a baseline espectral/entropia,
-medir latência no hardware alvo ou avaliar outro centro/dataset sob protocolo
-pré-registrado. São possibilidades de continuidade, não uma lista de obrigações
-para a demonstração de graduação. Qualquer nova conclusão deve respeitar a
-separação por caso e reportar erros, associação e desempenho por faixa; janelas
-aleatórias não demonstram generalização a pacientes novos.
+Later studies could broaden the comparison with the spectral/entropy baseline,
+measure latency on the target hardware or evaluate another center/dataset under a
+pre-registered protocol. These are possible continuations, not a list of
+obligations for the undergraduate demonstration. Any new conclusion must respect
+case-level separation and report errors, association and per-band performance;
+random windows do not demonstrate generalization to new patients.
 
-O adaptador VitalDB baixa somente os tracks `BIS/EEG1_WAV` e `BIS/BIS` do caso solicitado e grava um `.npz` normalizado em 128 Hz. A licença/termos do VitalDB devem ser lidos antes do uso; esses arquivos não são misturados automaticamente ao treino Figshare.
+The VitalDB adapter downloads only the `BIS/EEG1_WAV` and `BIS/BIS` tracks of the requested case and writes a normalized `.npz` at 128 Hz. The VitalDB license/terms must be read before use; these files are not automatically mixed into Figshare training.
